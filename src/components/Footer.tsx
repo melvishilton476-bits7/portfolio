@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import Link from "next/link";
 import TrafficLight from "./TrafficLight";
 import Cat from "./Cat";
 
@@ -29,12 +30,20 @@ const DASH_H = `repeating-linear-gradient(to right, ${DASH} 0px, ${DASH} 10px, t
 // SightsBand) — thin grey diagonals over the periwinkle fill.
 const HATCH = `repeating-linear-gradient(45deg, #a1a1a1 0, #a1a1a1 0.75px, transparent 0.75px, transparent 6px)`;
 
-const LINKS = ["Sights to See", "Work", "About", "Blogs"];
+/** Where each footer link goes. "Sights to See" is the featured carousel on
+ *  the home page; "Work" is the rest of it, the Side Streets grid. Root-
+ *  relative hashes so they work from any page, not just the home page. */
+const LINKS: { name: string; href: string }[] = [
+  { name: "Sights to See", href: "/#work" },
+  { name: "Work", href: "/#side-streets" },
+  { name: "About", href: "/about" },
+  { name: "Blogs", href: "/blogs" },
+];
 
 /** A single nav link wearing crop-mark corners + registration dots that tighten
  *  inward when the link is hovered (`group`). Brackets hug the link's own box
  *  (text + arrow) with a little breathing room, matching the mock. */
-function FooterLink({ name }: { name: string }) {
+function FooterLink({ name, href }: { name: string; href: string }) {
   // Wrapper (bracket + its dot) pinned to a corner; on hover it slides toward
   // the centre. Bracket stroke is the site's mid-grey; dots are canonical
   // #171717 (see memory: decorative dots are always black).
@@ -42,8 +51,8 @@ function FooterLink({ name }: { name: string }) {
   const B = "block h-2 w-2 border-[#8a8a8a]";
   const D = "absolute size-[3px] rounded-full bg-[#171717]";
   return (
-    <a
-      href="#"
+    <Link
+      href={href}
       // Brackets hug the label (Figma node 505:1274): Space Grotesk 16px with
       // -0.08em tracking, ~13px from the left crop mark to the text, the frame
       // ~34px tall. px-[9px]/py-[3px] + the crop marks sitting 4px outside the
@@ -78,7 +87,7 @@ function FooterLink({ name }: { name: string }) {
       >
         &#8599;
       </span>
-    </a>
+    </Link>
   );
 }
 
@@ -174,9 +183,9 @@ export default function Footer() {
               eased down on smaller screens. */}
           <nav aria-label="Footer" className="ml-1">
             <ul className="flex flex-col items-start gap-[clamp(2.75rem,7vw,4.5rem)]">
-              {LINKS.map((name) => (
-                <li key={name}>
-                  <FooterLink name={name} />
+              {LINKS.map((l) => (
+                <li key={l.name}>
+                  <FooterLink name={l.name} href={l.href} />
                 </li>
               ))}
             </ul>
