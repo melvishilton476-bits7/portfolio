@@ -27,9 +27,9 @@ import { BoilDefs } from "@/components/case/BoiledArt";
  * edge never sits still; the grey shapes drift and turn a little each, like
  * dust in a draught. Both stop under reduced motion (see globals.css).
  *
- * Mouse and pen only. Touch has no hover, so on a phone the photo stays a
- * photo. Under reduced motion the lens still works but snaps instead of
- * easing.
+ * Mouse and pen open it by hovering; a finger opens it by pressing on the
+ * photo, drags it, and closes it on lift. Under reduced motion the lens still
+ * works but snaps instead of easing.
  *
  * Everything is placed on the redraw's own 376 × 505 stage (the card plus the
  * bar under it) and expressed as a percentage of it, so the composition scales
@@ -158,12 +158,10 @@ export default function BeachStage() {
     let landed = getComputedStyle(stage).animationName === "none";
     /* The cue to hover: once the card has landed, the lens opens over the
        head by itself for a moment and closes, and the hint on the card holds
-       until the reader takes over. Mouse and pen only, like the lens. */
-    const canHover = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+       until the reader takes over. */
     let touched = false;
     let peekTimer: ReturnType<typeof setTimeout> | undefined;
     const peek = () => {
-      if (!canHover) return;
       peekTimer = setTimeout(() => {
         if (touched) return;
         cx = tx = clamp(PEEK.x, P.x + LENS.w / 2, P.x + P.w - LENS.w / 2);
@@ -265,7 +263,47 @@ export default function BeachStage() {
       target = 1;
       kick();
     };
-    const leave = () => {
+    const leave = (e?: PointerEvent) => {
+      // A finger's own lift closes the lens (touchEnd); pointerleave also
+      // fires on lift, but the lens must not close while the finger is down.
+      if (e?.pointerType === "touch" && fingerDown) return;
+      target = 0;
+      kick();
+    };
+
+    /* Touch: press on the photo to open the lens under the finger, drag to
+       move it, lift to close. The photo claims the gesture (touch-action:
+       none on the hit area), so dragging on it moves the lens instead of
+       scrolling; the page still scrolls from anywhere else. */
+    let fingerDown = false;
+    const touchStart = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !landed) return;
+      fingerDown = true;
+      // Keeps the drag on the lens if the finger slides off the photo. Can
+      // throw for a pointer the browser no longer tracks; the lens works
+      // without it, so that is not worth failing the press over.
+      try {
+        hit.setPointerCapture(e.pointerId);
+      } catch {}
+      if (!touched) {
+        touched = true;
+        clearTimeout(peekTimer);
+        hintRef.current?.style.setProperty("opacity", "0");
+      }
+      aim(e);
+      cx = tx;
+      cy = ty;
+      target = 1;
+      kick();
+    };
+    const touchMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch" || !fingerDown) return;
+      aim(e);
+      kick();
+    };
+    const touchEnd = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") return;
+      fingerDown = false;
       target = 0;
       kick();
     };
@@ -273,6 +311,10 @@ export default function BeachStage() {
     hit.addEventListener("pointerenter", enter);
     hit.addEventListener("pointermove", move, { passive: true });
     hit.addEventListener("pointerleave", leave);
+    hit.addEventListener("pointerdown", touchStart);
+    hit.addEventListener("pointermove", touchMove, { passive: true });
+    hit.addEventListener("pointerup", touchEnd);
+    hit.addEventListener("pointercancel", touchEnd);
     paint();
     if (landed) peek();
     return () => {
@@ -280,6 +322,10 @@ export default function BeachStage() {
       hit.removeEventListener("pointerenter", enter);
       hit.removeEventListener("pointermove", move);
       hit.removeEventListener("pointerleave", leave);
+      hit.removeEventListener("pointerdown", touchStart);
+      hit.removeEventListener("pointermove", touchMove);
+      hit.removeEventListener("pointerup", touchEnd);
+      hit.removeEventListener("pointercancel", touchEnd);
       stage.removeEventListener("animationend", land);
       if (raf) cancelAnimationFrame(raf);
     };
@@ -316,7 +362,7 @@ export default function BeachStage() {
         ref={hitRef}
         data-cursor-none
         className="absolute overflow-hidden"
-        style={photoBox}
+        style={{ ...photoBox, touchAction: "none" }}
       >
         <Image
           src="/about/lab/beach-bw.png"
@@ -458,15 +504,17 @@ export default function BeachStage() {
         </span>
       </p>
 
-      {/* The hover cue, bottom right of the card. Gone after the first hover,
-          and never shown where there is no hover to give. */}
+      {/* The cue, bottom right of the card: "hover" for a mouse, "touch" for
+          a finger. Gone after the first go. */}
       <p
         ref={hintRef}
         aria-hidden
-        className="pointer-events-none absolute hidden font-mono text-white/70 transition-opacity duration-500 [@media(hover:hover)_and_(pointer:fine)]:block"
-        style={{ right: x(W - 355), top: y(452), fontSize: cq(7), letterSpacing: "-0.04em" }}
+        className="pointer-events-none absolute font-mono text-white/70 transition-opacity duration-500"
+        style={{ right: x(W - 355), top: y(452), fontSize: `max(8px, ${cq(7)})`, letterSpacing: "-0.04em" }}
       >
-        <span className="lab-hint-blink">●</span> hover to see my true self
+        <span className="lab-hint-blink">●</span>{" "}
+        <span className="hidden [@media(hover:hover)_and_(pointer:fine)]:inline">hover</span>
+        <span className="[@media(hover:hover)_and_(pointer:fine)]:hidden">touch &amp; drag</span> to see my true self
       </p>
 
       {/* The quote, under the photo on the card. */}

@@ -26,10 +26,11 @@ import GrowOnView from "@/components/GrowOnView";
  * PERCENT against the source's own bounding box, so the whole constellation
  * scales as one object. Reflowing it into a grid would break every join.
  *
- * Below `lg` all of that is abandoned for a plain flowing grid of the same
- * prints. A scatter that depends on 725px of width has nothing to say at 375px,
- * the lines would cross the photographs instead of linking them, and drifting
- * boxes on a touch device that is already scrolling is just noise.
+ * The same stage prints on phones too: the joins are the point of the
+ * section, and a plain grid lost them. There it is printed at least 680px
+ * wide inside an edge-to-edge pan window (drag sideways to travel round it,
+ * white fades at both sides), type keeps an 8px floor (cqType), and a finger
+ * on the board drives the pegboard drift the way the mouse does on desktop.
  */
 
 const PURPLE = "#7f90ff";
@@ -59,6 +60,9 @@ const box = (x: number, y: number, w: number, h: number) => ({
 
 /** A source px type size against the stage, capped at what was drawn. */
 const cq = (px: number) => `min(${px}px, ${((px / STAGE_W) * 100).toFixed(3)}cqw)`;
+/** cq() for TYPE: the same cap, plus a 8px floor so the tags and notes stay
+ *  readable when the constellation is printed at phone width. */
+const cqType = (px: number) => `max(8px, ${cq(px)})`;
 
 /** A source px width in stage units, UNCAPPED — for the things that are part of
  *  a photograph's frame and so must grow with it, where cq() is for the
@@ -341,16 +345,24 @@ export default function FunGrid() {
   const linkRefs = useRef<(SVGPathElement | null)[]>([]);
   const fieldRef = useRef<HTMLDivElement>(null);
   const dotsRef = useRef<HTMLSpanElement>(null);
+  const panRef = useRef<HTMLDivElement>(null);
+
+  /* Phones: open the pan window on the middle of the constellation rather
+     than its left edge, so the first look is the centre of the web. */
+  useEffect(() => {
+    const pan = panRef.current;
+    if (!pan) return;
+    pan.scrollLeft = (pan.scrollWidth - pan.clientWidth) / 2;
+  }, []);
 
   /* The pegboard as a surface behind the prints: it drifts AGAINST the
      pointer — left pushes it right — and eases there rather than snapping,
      so it has weight. No return on leave; it rests where the pointer left
-     it. Mouse only, and off under reduced motion. */
+     it. Mouse, or a finger on touch screens; off under reduced motion. */
   useEffect(() => {
     const field = fieldRef.current;
     const dots = dotsRef.current;
     if (!field || !dots) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
@@ -360,16 +372,31 @@ export default function FunGrid() {
       dots.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0)`;
       raf = Math.abs(tx - x) > 0.05 || Math.abs(ty - y) > 0.05 ? requestAnimationFrame(tick) : 0;
     };
-    const onMove = (e: PointerEvent) => {
+    const aim = (clientX: number, clientY: number) => {
       const r = field.getBoundingClientRect();
       // -1 … 1 across the section, inverted.
-      tx = -((e.clientX - r.left) / r.width - 0.5) * 2 * BOARD_DRIFT;
-      ty = -((e.clientY - r.top) / r.height - 0.5) * 2 * BOARD_DRIFT;
+      tx = -((clientX - r.left) / r.width - 0.5) * 2 * BOARD_DRIFT;
+      ty = -((clientY - r.top) / r.height - 0.5) * 2 * BOARD_DRIFT;
       if (!raf) raf = requestAnimationFrame(tick);
     };
+    const onMove = (e: PointerEvent) => {
+      if (e.pointerType !== "touch") aim(e.clientX, e.clientY);
+    };
+    /* Touch: a finger tapping or dragging across the board pushes it the same
+       way. Read from touch events, passive, because pointer events stop the
+       moment the page starts scrolling under the finger; these keep coming,
+       so the board answers the drag without ever blocking the scroll. */
+    const onTouch = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (t) aim(t.clientX, t.clientY);
+    };
     field.addEventListener("pointermove", onMove);
+    field.addEventListener("touchstart", onTouch, { passive: true });
+    field.addEventListener("touchmove", onTouch, { passive: true });
     return () => {
       field.removeEventListener("pointermove", onMove);
+      field.removeEventListener("touchstart", onTouch);
+      field.removeEventListener("touchmove", onTouch);
       cancelAnimationFrame(raf);
     };
   }, []);
@@ -545,10 +572,21 @@ export default function FunGrid() {
         </span>
         <div className="page-container">
         <GrowOnView>
-          {/* ---- Desktop: the floating cluster ---------------------------- */}
+          {/* Below lg the constellation is printed larger than the screen
+              (min 680px wide) so the photographs read, and the reader pans
+              round it: press, hold and drag sideways. The pan window runs
+              edge to edge, with white fading the prints in and out at both
+              sides. From lg up the stage fits its column and none of this
+              applies. */}
+          <div className="relative max-lg:ml-[calc(50%-50vw)] max-lg:w-screen">
+          <div
+            ref={panRef}
+            className="max-lg:overflow-x-auto max-lg:overscroll-x-contain max-lg:[scrollbar-width:none] max-lg:[&::-webkit-scrollbar]:hidden"
+          >
+          {/* ---- The floating cluster ------------------------------------- */}
           <div
             ref={stageRef}
-            className="type-caption text-ink-alt relative mx-auto hidden lg:block"
+            className="type-caption text-ink-alt relative mx-auto w-full min-w-[680px] lg:w-[88%] lg:min-w-0"
             /* The source lays this field out at 725 of its 1137-wide content —
                63.76% — which left the prints at 128px on a 1280px container and
                a band of white down both sides doing nothing. 88% is the same
@@ -561,7 +599,7 @@ export default function FunGrid() {
                caps at the source's own px — so they hold at the size they were
                while the photographs get bigger around them. That is the whole
                reason cq() is a min() and not a plain cqw. */
-            style={{ width: "88%", aspectRatio: `${STAGE_W} / ${STAGE_H}`, containerType: "inline-size" }}
+            style={{ aspectRatio: `${STAGE_W} / ${STAGE_H}`, containerType: "inline-size" }}
           >
             {/* Lines under everything: they run corner to corner and should
                 pass BEHIND the mounts they join, not across them. Rendered at
@@ -682,7 +720,7 @@ export default function FunGrid() {
                   tagRefs.current[i] = el;
                 }}
                 className="absolute whitespace-nowrap will-change-transform"
-                style={{ left: pct(t.x, "x"), top: pct(t.y, "y"), fontSize: cq(t.px) }}
+                style={{ left: pct(t.x, "x"), top: pct(t.y, "y"), fontSize: cqType(t.px) }}
               >
                 {t.text}
               </span>
@@ -696,7 +734,7 @@ export default function FunGrid() {
                 drift as the stage scales. */}
             <span
               className="absolute leading-snug"
-              style={{ left: pct(508, "x"), top: pct(1640, "y"), fontSize: cq(13.925) }}
+              style={{ left: pct(508, "x"), top: pct(1640, "y"), fontSize: cqType(13.925) }}
             >
               I always welcome
               <br />
@@ -704,27 +742,24 @@ export default function FunGrid() {
             </span>
             <span
               className="absolute text-right leading-snug"
-              style={{ right: size(STAGE_W - (973.22 - OX), "x"), top: pct(2106, "y"), fontSize: cq(13.925) }}
+              style={{ right: size(STAGE_W - (973.22 - OX), "x"), top: pct(2106, "y"), fontSize: cqType(13.925) }}
             >
               Don&rsquo;t get lost here,
               <br />
               I often do.
             </span>
           </div>
-
-          {/* ---- Below lg: the same prints, simply flowed ------------------ */}
-          <div className="lg:hidden">
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {SHOTS.map((shot) => (
-                <li key={shot.id}>
-                  <Mount shot={shot} className="aspect-square" />
-                </li>
-              ))}
-            </ul>
-            <p className="type-caption text-ink-alt mt-6 leading-snug">
-              I always welcome food and sports!! Don&rsquo;t get lost here, I often do.
-            </p>
           </div>
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 left-0 z-10 w-14 bg-gradient-to-r from-white to-transparent lg:hidden"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute inset-y-0 right-0 z-10 w-14 bg-gradient-to-l from-white to-transparent lg:hidden"
+          />
+          </div>
+
         </GrowOnView>
         </div>
       </div>
