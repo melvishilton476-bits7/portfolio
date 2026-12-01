@@ -93,7 +93,7 @@ export default function Contact() {
           mark above — same offset formula as the subtitle's own margin
           (72px band-gap minus its -26px bracket offset = 46px + gap), so the
           two track together at every width instead of a magic number. */}
-      <div className="grid items-end gap-14 lg:ml-[calc(46px+clamp(1.25rem,4vw,2.75rem))] lg:grid-cols-[minmax(0,370px)_1fr]">
+      <div className="grid grid-cols-1 items-end gap-14 lg:ml-[calc(46px+clamp(1.25rem,4vw,2.75rem))] lg:grid-cols-[minmax(0,370px)_1fr]">
         {/* Form — kept compact (p-6, 40px fields, 3-row message, gap-4) so the
             dark box sits trimly beside the campfire/chair rather than looming
             over them. */}

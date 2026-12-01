@@ -1,4 +1,5 @@
 import Image from "next/image";
+import HeroStickyFit from "./HeroStickyFit";
 import SelectedName from "./SelectedName";
 import StackRow from "./StackRow";
 import HeroAccents from "./HeroAccents";
@@ -28,6 +29,7 @@ export default function Hero() {
           a lime block, a corner bracket, plus-marks and two rules bracketing
           the headline. See globals.css → HERO ACCENTS. */}
       <HeroAccents />
+      <HeroStickyFit targetId="top" />
 
       <div className="mx-auto flex max-w-[720px] -translate-y-[30px] flex-col items-center text-center">
         {/* Central hero animation */}

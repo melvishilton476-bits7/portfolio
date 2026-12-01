@@ -173,7 +173,7 @@ export default function Footer() {
         </div>
 
         {/* Left column — the real content. */}
-        <div className="page-container relative z-10 flex min-h-[clamp(460px,58vw,620px)] flex-col justify-between pt-24 pb-14 sm:pt-28">
+        <div className="page-container relative z-10 flex min-h-[clamp(460px,58vw,620px)] flex-col justify-between gap-16 pt-24 pb-14 sm:pt-28">
           {/* Nav links — bracketed, left-aligned. The negative left margin pulls
               the first bracket's crop mark back to the container edge so the
               link text still lines up with the sign-off below. */}
@@ -193,7 +193,9 @@ export default function Footer() {
 
           {/* Sign-off. The periwinkle clusters that used to float here now
               rise off the cat instead (see <CatEmbers> below). */}
-          <div className="relative max-w-[62%] lg:max-w-[58%]">
+          {/* Full width on phones: at 62% the heading broke into three ragged
+              lines ("Thank You for / your / Curiosity !"). */}
+          <div className="relative max-w-full sm:max-w-[62%] lg:max-w-[58%]">
             <p className="type-caption text-ink-muted">Come Again Soon</p>
             {/* A <p>, NOT a heading: this is a decorative sign-off, so keeping it
                 out of the document outline stops it ranking as a peer of the real

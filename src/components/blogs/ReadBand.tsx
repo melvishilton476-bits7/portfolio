@@ -21,7 +21,7 @@ const BUTTON = "#454343";
  * Hatch and rules are lg-only, the same as everywhere else on the site — below
  * that the heading wraps, the cards stack, and there are no gaps left to fill.
  */
-function Plate({ label, href }: { label: string; href?: string }) {
+export function Plate({ label, href }: { label: string; href?: string }) {
   const cls =
     "type-caption flex h-[45px] items-center justify-center font-medium text-white";
   return href ? (
@@ -45,7 +45,10 @@ function Plate({ label, href }: { label: string; href?: string }) {
 
 export default function ReadBand() {
   return (
-    <div className="page-container relative mt-12 lg:mt-14">
+    // Desktop only. Stacked on a phone, the three plates landed together
+    // under the last card, cut off from the articles they open; there each
+    // card carries its own plate instead (blogs/page.tsx).
+    <div className="page-container relative mt-12 hidden lg:mt-14 lg:block">
       <DashRule edge="top" />
       <DashRule edge="bottom" />
 

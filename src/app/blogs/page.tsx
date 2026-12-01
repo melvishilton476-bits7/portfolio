@@ -4,7 +4,7 @@ import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import TitleBand from "@/components/TitleBand";
 import BlogCard from "@/components/blogs/BlogCard";
-import ReadBand from "@/components/blogs/ReadBand";
+import ReadBand, { Plate } from "@/components/blogs/ReadBand";
 import { POSTS } from "@/components/blogs/posts";
 import { COL_START } from "@/components/blogs/grid";
 
@@ -60,6 +60,10 @@ export default function BlogsPage() {
               {POSTS.map((post, i) => (
                 <div key={post.id} className={COL_START.cols[i]}>
                   <BlogCard post={post} href={post.href} beat={i} />
+                  {/* Below lg: the card's own "Read this", right under it. */}
+                  <div className="mx-auto mt-5 w-full max-w-[320px] lg:hidden">
+                    <Plate label="Read this" href={post.href} />
+                  </div>
                 </div>
               ))}
             </div>

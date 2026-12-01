@@ -5,13 +5,16 @@ import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home, User, Gamepad2, PenLine } from "lucide-react";
+import { Home, User, Gamepad2, PenLine, ArrowDownToLine } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RandomLetterSwap } from "./ui/random-letter-swap";
 
 /* Root-relative, not bare hashes: the nav renders on case-study routes too,
    where a bare "#about" would resolve against /work/<slug> and go nowhere. The
    leading slash sends it back to the home page and then to the anchor. */
+/** The résumé PDF, served from public/. */
+const RESUME = "/MelvisHilton_Resume.pdf";
+
 const NAV_ITEMS = [
   { name: "Home", url: "/#top", icon: Home },
   { name: "About", url: "/about", icon: User },
@@ -124,7 +127,40 @@ export default function Nav() {
   // `translate` utility, so framer's `y` composes without fighting it.
   const hiddenY = isMobile ? 96 : -96;
 
+  /** The bar's own box, dots and all, so the resume button beside it reads as
+   *  a second piece of the same nav. */
+  const dots = (
+    <>
+      <span aria-hidden className="pointer-events-none absolute left-0 top-0 size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-btn-dark" />
+      <span aria-hidden className="pointer-events-none absolute right-0 top-0 size-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-btn-dark" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 size-[5px] -translate-x-1/2 translate-y-1/2 rounded-full bg-btn-dark" />
+      <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 size-[5px] translate-x-1/2 translate-y-1/2 rounded-full bg-btn-dark" />
+    </>
+  );
+
   return (
+    <>
+    {/* Resume: its own small bar at the top right, level with the main one,
+        hiding and returning with it. sm and up; on phones the bar sits at the
+        bottom as icons, and the resume rides along in it instead. */}
+    <motion.div
+      initial={false}
+      animate={{ y: visible ? 0 : -96, opacity: visible ? 1 : 0 }}
+      transition={{ duration: 0.25, ease: "easeInOut" }}
+      className={cn("fixed right-6 top-0 z-50 hidden pt-6 sm:block lg:right-10", !visible && "pointer-events-none")}
+    >
+      <a
+        href={RESUME}
+        download
+        aria-label="Download résumé (PDF)"
+        className="group relative flex h-[43px] items-center gap-2 border border-[#d9d9d9] bg-white px-5 text-[12px] font-light uppercase tracking-[-0.08em] text-neutral-900 transition-colors hover:text-[#8581ff]"
+      >
+        {dots}
+        <RandomLetterSwap label="Resume" staggerDuration={0.025} transition={{ duration: 0.6, type: "spring" }} />
+        <ArrowDownToLine size={14} strokeWidth={1.75} className="transition-transform duration-300 group-hover:translate-y-[2px]" />
+      </a>
+    </motion.div>
+
     <motion.div
       initial={false}
       animate={{ y: visible ? 0 : hiddenY, opacity: visible ? 1 : 0 }}
@@ -151,10 +187,7 @@ export default function Nav() {
       >
         {/* Registration dots centred on the four corners — blueprint marks that
             echo the hero's crop-dots. */}
-        <span aria-hidden className="pointer-events-none absolute left-0 top-0 size-[5px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-btn-dark" />
-        <span aria-hidden className="pointer-events-none absolute right-0 top-0 size-[5px] translate-x-1/2 -translate-y-1/2 rounded-full bg-btn-dark" />
-        <span aria-hidden className="pointer-events-none absolute bottom-0 left-0 size-[5px] -translate-x-1/2 translate-y-1/2 rounded-full bg-btn-dark" />
-        <span aria-hidden className="pointer-events-none absolute bottom-0 right-0 size-[5px] translate-x-1/2 translate-y-1/2 rounded-full bg-btn-dark" />
+        {dots}
 
         {/* Logo emblem — desktop only; mobile keeps the icon bar clean.
             Root-relative so it returns home from a case-study route too. */}
@@ -199,7 +232,13 @@ export default function Nav() {
             </Link>
           );
         })}
+
+        {/* Phones only: the résumé as one more icon in the bottom bar. */}
+        <a href={RESUME} download aria-label="Download résumé (PDF)" className="px-1 py-2 text-neutral-900 sm:hidden">
+          <ArrowDownToLine size={18} strokeWidth={2} />
+        </a>
       </nav>
     </motion.div>
+    </>
   );
 }
