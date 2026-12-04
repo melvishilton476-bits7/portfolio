@@ -101,7 +101,7 @@ export default function Showcase({ items, from = 1 }: { items: readonly ShowItem
     <DragCanvas label="Playground pieces. Drag or scroll sideways to see more.">
       <div className="flex w-max items-start gap-[clamp(72px,8vw,140px)] px-[max(6vw,72px)] pb-20 pt-10">
         {items.map((item, i) => {
-          const w = Math.round(520 * (item.scale ?? 1));
+          const w = Math.round(420 * (item.scale ?? 1));
           return (
             <div key={item.title} className="shrink-0" style={{ width: w + 48, marginTop: DRIFT[i % DRIFT.length] }}>
               <Piece item={item} n={from + i} width={w} />
