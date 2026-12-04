@@ -45,6 +45,8 @@ const SHOWCASE: ShowItem[] = [
     kind: "Showreel",
     title: "Motion reel",
     video: "/playground/showreel.mp4",
+    poster: "/playground/showreel.jpg",
+    scale: 1.15,
     ratio: 16 / 9,
   },
   {
@@ -52,6 +54,7 @@ const SHOWCASE: ShowItem[] = [
     title: "Focal Schools",
     url: "focal-schools.vercel.app",
     video: "/playground/focal-loading.mp4",
+    poster: "/playground/focal-loading.jpg",
     ratio: 16 / 9,
   },
   {
@@ -62,8 +65,21 @@ const SHOWCASE: ShowItem[] = [
     // from just above the ball through all three steps: the sand morphs and
     // the cards slide in.
     video: "/playground/willxo-site.mp4",
+    poster: "/playground/willxo-site.jpg",
+    scale: 1.12,
     ratio: 16 / 9,
   },
+  {
+    kind: "Interaction",
+    title: "Zenxo · the X factor",
+    url: "zenxo.ai",
+    // Melvis's own screen recording: from the "Imagine where your strategy"
+    // fill, through the builder cards, to the ZENXO light bars.
+    video: "/playground/zenxo-site.mp4",
+    poster: "/playground/zenxo-site.jpg",
+    ratio: 960 / 496,
+    scale: 1.2,
+  }
 ];
 
 /** One half of the legend: the character, then what to do about it.

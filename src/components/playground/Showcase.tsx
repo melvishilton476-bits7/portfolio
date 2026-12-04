@@ -1,5 +1,6 @@
 import Placeholder from "@/components/Placeholder";
 import Decor from "./Decor";
+import LazyVideo from "./LazyVideo";
 
 /**
  * The top of /playground: small things worth seeing on their own, not whole
@@ -24,6 +25,8 @@ export type ShowItem = {
   video?: string;
   poster?: string;
   ratio?: number;
+  /** Size against the standard piece (1). Some pieces are printed larger. */
+  scale?: number;
 };
 
 
@@ -41,17 +44,7 @@ const OFFSET: [number, number][] = [
 export function Piece({ item, n }: { item: ShowItem; n: number }) {
   const ratio = item.ratio ?? 4 / 3;
   const media = item.video ? (
-    <video
-      className="absolute inset-0 h-full w-full object-cover"
-      src={item.video}
-      poster={item.poster}
-      autoPlay
-      muted
-      loop
-      playsInline
-      preload="metadata"
-      aria-label={item.title}
-    />
+    <LazyVideo src={item.video} poster={item.poster} label={item.title} className="absolute inset-0 h-full w-full object-cover" />
   ) : (
     <Placeholder label={item.kind} ratio={ratio} className="absolute inset-0" />
   );
@@ -63,7 +56,7 @@ export function Piece({ item, n }: { item: ShowItem; n: number }) {
       <div className="relative flex flex-1 items-center justify-center pb-4 pt-9">
         <div
           className="relative"
-          style={{ width: "86%", maxWidth: 400, aspectRatio: String(ratio) }}
+          style={{ width: `${86 * (item.scale ?? 1)}%`, maxWidth: 400 * (item.scale ?? 1), aspectRatio: String(ratio) }}
         >
           <Decor n={n} />
           {/* The tag rides just above the frame's top-left corner. */}
