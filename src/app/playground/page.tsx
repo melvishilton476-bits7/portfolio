@@ -174,7 +174,7 @@ export default function PlaygroundPage() {
             </div>
             <Piece item={SHOWCASE[0]} n={1} />
           </div>
-          <div className="mt-6 lg:-mt-10">
+          <div className="mt-10">
             <Showcase items={SHOWCASE.slice(1)} from={2} />
           </div>
         </section>

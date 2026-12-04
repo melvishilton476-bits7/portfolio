@@ -1,6 +1,7 @@
 import Placeholder from "@/components/Placeholder";
 import Decor from "./Decor";
 import LazyVideo from "./LazyVideo";
+import DragCanvas from "./DragCanvas";
 
 /**
  * The top of /playground: small things worth seeing on their own, not whole
@@ -41,7 +42,7 @@ const OFFSET: [number, number][] = [
   [18, 12],
 ];
 
-export function Piece({ item, n }: { item: ShowItem; n: number }) {
+export function Piece({ item, n, width }: { item: ShowItem; n: number; width?: number }) {
   const ratio = item.ratio ?? 4 / 3;
   const media = item.video ? (
     <LazyVideo src={item.video} poster={item.poster} label={item.title} className="absolute inset-0 h-full w-full object-cover" />
@@ -56,7 +57,11 @@ export function Piece({ item, n }: { item: ShowItem; n: number }) {
       <div className="relative flex flex-1 items-center justify-center pb-4 pt-9">
         <div
           className="relative"
-          style={{ width: `${86 * (item.scale ?? 1)}%`, maxWidth: 400 * (item.scale ?? 1), aspectRatio: String(ratio) }}
+          style={
+            width
+              ? { width, aspectRatio: String(ratio) }
+              : { width: `${86 * (item.scale ?? 1)}%`, maxWidth: 400 * (item.scale ?? 1), aspectRatio: String(ratio) }
+          }
         >
           <Decor n={n} />
           {/* The tag rides just above the frame's top-left corner. */}
@@ -77,21 +82,33 @@ export function Piece({ item, n }: { item: ShowItem; n: number }) {
   return (
     <article
       className="group relative flex flex-col px-6 pb-8 pt-10"
-      style={{ translate: `${OFFSET[(n - 1) % OFFSET.length].join("px ")}px` }}
+      style={width ? undefined : { translate: `${OFFSET[(n - 1) % OFFSET.length].join("px ")}px` }}
     >
       {body}
     </article>
   );
 }
 
-/** The pieces in a row, all the same size. The page places the first one up
- *  beside the title and hands the rest to this. */
+/** Vertical drift per piece on the canvas: enough to read as placed by hand,
+ *  never enough to collide. */
+const DRIFT = [0, 56, -10, 40, 14];
+
+/** The pieces on a sideways canvas: drag, trackpad or swipe to travel along
+ *  it; both edges blur and fade. Each piece is printed big enough to see what
+ *  it is doing, with clear space round it for its collage accents. */
 export default function Showcase({ items, from = 1 }: { items: readonly ShowItem[]; from?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-x-4 sm:grid-cols-2 lg:grid-cols-3">
-      {items.map((item, i) => (
-        <Piece key={item.title} item={item} n={from + i} />
-      ))}
-    </div>
+    <DragCanvas label="Playground pieces. Drag or scroll sideways to see more.">
+      <div className="flex w-max items-start gap-[clamp(72px,8vw,140px)] px-[max(6vw,72px)] pb-20 pt-10">
+        {items.map((item, i) => {
+          const w = Math.round(520 * (item.scale ?? 1));
+          return (
+            <div key={item.title} className="shrink-0" style={{ width: w + 48, marginTop: DRIFT[i % DRIFT.length] }}>
+              <Piece item={item} n={from + i} width={w} />
+            </div>
+          );
+        })}
+      </div>
+    </DragCanvas>
   );
 }
