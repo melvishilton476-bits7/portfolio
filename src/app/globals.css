@@ -4590,3 +4590,16 @@ body {
     transition: none !important;
   }
 }
+
+/* Playground collage rings (playground/Decor.tsx): a slow breath. */
+.pp-rings {
+  transform-origin: center;
+  animation: pp-rings 5s ease-in-out infinite;
+}
+@keyframes pp-rings {
+  0%, 100% { transform: scale(0.96); opacity: 0.85; }
+  50% { transform: scale(1.04); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-rings { animation: none; }
+}

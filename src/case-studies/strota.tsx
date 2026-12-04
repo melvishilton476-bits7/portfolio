@@ -2,7 +2,6 @@ import Image from "next/image";
 import CaseHero from "@/components/case/CaseHero";
 import Beat, { P } from "@/components/case/Beat";
 import CaseKicker from "@/components/case/CaseKicker";
-import CaseOverview from "@/components/case/CaseOverview";
 import DashRule from "@/components/DashRule";
 import Highlight from "@/components/case/Highlight";
 import { BoilDefs } from "@/components/case/BoiledArt";
@@ -392,6 +391,22 @@ export default function StrotaCaseStudy() {
         frameLabel="The Strota Stories screen on a phone, lying on a sunlit wooden desk beside a keyboard"
         image={{ src: "/case/strota/hero.jpg", ratio: 1100 / 620 }}
         fade={false}
+        scope={["User Research", "Problem Framing", "Mobile UI", "Interaction Design", "Systems Design"]}
+        facts={[
+            { label: "Client", value: "College project" },
+            {
+              label: "Role",
+              value:
+                "Main designer on the junior reporter mobile app: the home dashboard, First Signal and the story flow. Researched and synthesised with the team.",
+            },
+            {
+              label: "Team",
+              value: "Five. Harsh, Kush and me on UX and product design; Jahnvi and Arnav on research",
+            },
+            { label: "Timeline", value: "3 months" },
+            { label: "Surface", value: "Mobile (reporter), Web (Bureau Chief)" },
+            { label: "Stage", value: "Concept, Figma prototype" },
+          ]}
       />
 
       {/* ── PROBLEM ─────────────────────────────────────────────────────── */}
@@ -575,26 +590,9 @@ export default function StrotaCaseStudy() {
         </Beat>
       </div>
 
-      <div className="page-container pt-24 pb-32 sm:pt-32">
-        <CaseOverview
-          rows={[
-            { label: "Client", value: "College project" },
-            {
-              label: "Role",
-              value:
-                "Main designer on the junior reporter mobile app: the home dashboard, First Signal and the story flow. Researched and synthesised with the team.",
-            },
-            {
-              label: "Team",
-              value: "Five. Harsh, Kush and me on UX and product design; Jahnvi and Arnav on research",
-            },
-            { label: "Timeline", value: "3 months" },
-            { label: "Surface", value: "Mobile (reporter), Web (Bureau Chief)" },
-            { label: "Stage", value: "Concept, Figma prototype" },
-          ]}
-          scope={["User Research", "Problem Framing", "Mobile UI", "Interaction Design", "Systems Design"]}
-        />
-      </div>
+      {/* Breathing room before Next Stops; the overview that sat here
+          now opens the page as the TL;DR under the hero. */}
+      <div aria-hidden className="pb-24 sm:pb-32" />
     </>
   );
 }

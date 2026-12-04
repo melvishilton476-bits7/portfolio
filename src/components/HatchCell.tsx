@@ -37,6 +37,7 @@ export default function HatchCell({
   delay = 0,
   threshold = 0.35,
   rootMargin = "0px 0px -18% 0px",
+  dots = true,
 }: {
   className?: string;
   style?: CSSProperties;
@@ -47,6 +48,9 @@ export default function HatchCell({
    *  it has already scrolled most of the way up the screen. */
   threshold?: number;
   rootMargin?: string;
+  /** The four registration dots. Off where the cell sits inside a frame that
+   *  already has its own corner dots (the Playground title card). */
+  dots?: boolean;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const [drawn, setDrawn] = useState(false);
@@ -92,10 +96,14 @@ export default function HatchCell({
       <span className="hatch-lines absolute inset-0" style={{ backgroundImage: HATCH }} />
       {/* Left pair pops in place; the "tr"/"br" pair starts on the left and
           travels to the right corners (see globals.css). */}
-      {dot("hatch-dot--tl", "-left-[2.5px] -top-[2.5px]")}
-      {dot("hatch-dot--bl", "-left-[2.5px] -bottom-[2.5px]")}
-      {dot("hatch-dot--tr", "-left-[2.5px] -top-[2.5px]")}
-      {dot("hatch-dot--br", "-left-[2.5px] -bottom-[2.5px]")}
+      {dots ? (
+        <>
+          {dot("hatch-dot--tl", "-left-[2.5px] -top-[2.5px]")}
+          {dot("hatch-dot--bl", "-left-[2.5px] -bottom-[2.5px]")}
+          {dot("hatch-dot--tr", "-left-[2.5px] -top-[2.5px]")}
+          {dot("hatch-dot--br", "-left-[2.5px] -bottom-[2.5px]")}
+        </>
+      ) : null}
     </span>
   );
 }

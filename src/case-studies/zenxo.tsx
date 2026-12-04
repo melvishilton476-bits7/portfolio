@@ -2,7 +2,6 @@ import Image from "next/image";
 import CaseHero from "@/components/case/CaseHero";
 import Beat, { P } from "@/components/case/Beat";
 import Callout from "@/components/case/Callout";
-import CaseOverview from "@/components/case/CaseOverview";
 import CaseKicker from "@/components/case/CaseKicker";
 import DashRule from "@/components/DashRule";
 import GrowOnView from "@/components/GrowOnView";
@@ -279,6 +278,29 @@ export default function ZenxoCaseStudy() {
           edgeToEdge: true,
         }}
         fade={false}
+        scope={[
+            "Interaction Design",
+            "Design Systems",
+            "Motion",
+            "Information Hierarchy",
+            "Prototyping",
+          ]}
+        facts={[
+            { label: "Client", value: "Zenxo" },
+            {
+              label: "Role",
+              value:
+                "Product designer. I designed the login flow, the live strategy card, the dashboard card redesign, the colour system, and all the motion. I co-designed the builder's node and editor behaviour, the results-page hierarchy, and Zenbot",
+            },
+            {
+              label: "Team",
+              value:
+                "2 PMs, 3 designers, 10 engineers, some of them traders and some both. The backtesting engine is the backend team's work",
+            },
+            { label: "Timeline", value: "May–Aug 2026" },
+            { label: "Surface", value: "Web" },
+            { label: "Stage", value: "Shipped" },
+          ]}
       />
 
       {/* ── CONTEXT ─────────────────────────────────────────────────────────
@@ -862,33 +884,9 @@ export default function ZenxoCaseStudy() {
         </Beat>
       </div>
 
-      <div className="page-container pt-24 pb-32 sm:pt-32">
-        <CaseOverview
-          rows={[
-            { label: "Client", value: "Zenxo" },
-            {
-              label: "Role",
-              value:
-                "Product designer. I designed the login flow, the live strategy card, the dashboard card redesign, the colour system, and all the motion. I co-designed the builder's node and editor behaviour, the results-page hierarchy, and Zenbot",
-            },
-            {
-              label: "Team",
-              value:
-                "2 PMs, 3 designers, 10 engineers, some of them traders and some both. The backtesting engine is the backend team's work",
-            },
-            { label: "Timeline", value: "May–Aug 2026" },
-            { label: "Surface", value: "Web" },
-            { label: "Stage", value: "Shipped" },
-          ]}
-          scope={[
-            "Interaction Design",
-            "Design Systems",
-            "Motion",
-            "Information Hierarchy",
-            "Prototyping",
-          ]}
-        />
-      </div>
+      {/* Breathing room before Next Stops; the overview that sat here
+          now opens the page as the TL;DR under the hero. */}
+      <div aria-hidden className="pb-24 sm:pb-32" />
     </>
   );
 }

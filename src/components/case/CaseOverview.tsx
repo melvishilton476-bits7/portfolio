@@ -17,7 +17,9 @@ export default function CaseOverview({
   scope,
 }: {
   rows: readonly { label: string; value: string }[];
-  scope: readonly string[];
+  /** Only for a study without a CaseHero (ebb); the rest carry their scope
+   *  as tags at the top. */
+  scope?: readonly string[];
 }) {
   return (
     <section className="mx-auto w-full max-w-[620px]" aria-label="Project overview">
@@ -38,19 +40,23 @@ export default function CaseOverview({
           ))}
         </dl>
 
-        <p className="type-caption text-ink-muted mt-10 uppercase tracking-[0.14em]">
-          Scope of work
-        </p>
-        <ul className="mt-4 flex flex-wrap gap-2">
-          {scope.map((item) => (
-            <li
-              key={item}
-              className="type-caption text-chip-text bg-tag/40 px-3 py-1.5"
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
+        {scope?.length ? (
+          <>
+            <p className="type-caption text-ink-muted mt-10 uppercase tracking-[0.14em]">
+              Scope of work
+            </p>
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {scope.map((item) => (
+                <li
+                  key={item}
+                  className="type-caption text-chip-text bg-tag/40 px-3 py-1.5"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </>
+        ) : null}
       </div>
     </section>
   );

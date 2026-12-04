@@ -1,6 +1,5 @@
 import CaseHero from "@/components/case/CaseHero";
 import Beat, { P } from "@/components/case/Beat";
-import CaseOverview from "@/components/case/CaseOverview";
 import Moment from "@/components/case/Moment";
 import PaletteWeighting from "@/components/case/PaletteWeighting";
 import DirectionalCycle from "@/components/case/DirectionalCycle";
@@ -96,6 +95,24 @@ export default function NagarholeCaseStudy() {
           ratio: 16 / 9,
           objectPosition: "center 33%",
         }}
+        scope={[
+            "Wayfinding",
+            "Signage Systems",
+            "Brand Identity",
+            "Illustration",
+            "Typography",
+          ]}
+        facts={[
+            { label: "Client", value: "None — self-initiated within a course brief" },
+            {
+              label: "Role",
+              value:
+                "Solo. Research, illustration, logotype, type selection, body copy and mockups",
+            },
+            { label: "Team", value: "None. No collaborators and no forest department involvement" },
+            { label: "Timeline", value: "2 months" },
+            { label: "Stage", value: "Concept — fully specified, never built or installed" },
+          ]}
       />
 
       <div className="page-container flex flex-col gap-24 pt-24 sm:gap-32 sm:pt-32">
@@ -373,26 +390,6 @@ export default function NagarholeCaseStudy() {
           </P>
         </Beat>
 
-        <CaseOverview
-          rows={[
-            { label: "Client", value: "None — self-initiated within a course brief" },
-            {
-              label: "Role",
-              value:
-                "Solo. Research, illustration, logotype, type selection, body copy and mockups",
-            },
-            { label: "Team", value: "None. No collaborators and no forest department involvement" },
-            { label: "Timeline", value: "2 months" },
-            { label: "Stage", value: "Concept — fully specified, never built or installed" },
-          ]}
-          scope={[
-            "Wayfinding",
-            "Signage Systems",
-            "Brand Identity",
-            "Illustration",
-            "Typography",
-          ]}
-        />
       </div>
     </>
   );

@@ -2,7 +2,6 @@ import CaseHero from "@/components/case/CaseHero";
 import Beat, { P } from "@/components/case/Beat";
 import BandLine from "@/components/case/BandLine";
 import SquareList from "@/components/case/SquareList";
-import CaseOverview from "@/components/case/CaseOverview";
 import { Figure, FigureGrid, ComparePair } from "@/components/case/Figure";
 import TitanConstruction from "@/components/case/TitanConstruction";
 import DirectionMark, { BoilDefs } from "@/components/case/DirectionMark";
@@ -49,6 +48,27 @@ export default function TitanCaseStudy() {
         frameLabel="Goggles catching the ember"
         image={{ src: "/case/titan/hero-bg.webp" }}
         lockup={{ src: "/case/titan/hero-lockup.png", width: 684, height: 280, artboard: 1686 }}
+        scope={[
+            "Brand identity",
+            "Logo design",
+            "Custom type",
+            "Colour system",
+            "Brand manual",
+            "Collateral system",
+            "Campaign",
+            "Packaging",
+            "Website",
+          ]}
+        facts={[
+            { label: "Year", value: "2025" },
+            { label: "Type", value: "Self-directed" },
+            {
+              label: "Role",
+              value:
+                "Brand strategy, identity, custom typeface, colour system, collateral, campaign, brand manual",
+            },
+            { label: "Duration", value: "3 months" },
+          ]}
       />
 
       <div className="page-container flex flex-col gap-24 pt-24 sm:gap-32 sm:pt-32">
@@ -359,29 +379,6 @@ export default function TitanCaseStudy() {
           </P>
         </Beat>
 
-        <CaseOverview
-          rows={[
-            { label: "Year", value: "2025" },
-            { label: "Type", value: "Self-directed" },
-            {
-              label: "Role",
-              value:
-                "Brand strategy, identity, custom typeface, colour system, collateral, campaign, brand manual",
-            },
-            { label: "Duration", value: "3 months" },
-          ]}
-          scope={[
-            "Brand identity",
-            "Logo design",
-            "Custom type",
-            "Colour system",
-            "Brand manual",
-            "Collateral system",
-            "Campaign",
-            "Packaging",
-            "Website",
-          ]}
-        />
       </div>
     </>
   );

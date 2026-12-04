@@ -60,6 +60,30 @@ const FADE_STOPS =
  * same site rather than a microsite. Periwinkle registration marks flank the
  * title the way they flank the hero headline.
  */
+/** A fact this long reads as a sentence, not a value, and gets a wide cell. */
+const LONG = 40;
+
+function Tldr({ facts }: { facts: readonly { label: string; value: string }[] }) {
+  // Short facts first, so they line up as one row of values across the top,
+  // and the sentences sit under them in pairs.
+  const ordered = [...facts].sort((a, b) => Number(a.value.length > LONG) - Number(b.value.length > LONG));
+  return (
+    <dl
+      aria-label="Project at a glance"
+      className="mx-auto mt-10 grid max-w-[960px] grid-cols-1 gap-x-10 gap-y-6 border-y border-dashed border-black/20 py-7 text-left sm:grid-cols-2 lg:grid-cols-4"
+    >
+      {ordered.map(({ label, value }) => (
+        <div key={label} className={value.length > LONG ? "sm:col-span-2" : undefined}>
+          <dt className="type-caption text-ink-muted uppercase tracking-[0.14em]">{label}</dt>
+          <dd className="mt-1.5 text-[0.9375rem] leading-[1.5] text-ink" style={{ letterSpacing: "-0.01em" }}>
+            {value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export default function CaseHero({
   eyebrow,
   title,
@@ -71,6 +95,8 @@ export default function CaseHero({
   dekWidth = 520,
   dekTone = "muted",
   titleMarks = false,
+  scope,
+  facts,
 }: {
   eyebrow: string;
   title: string;
@@ -83,6 +109,14 @@ export default function CaseHero({
   dekTone?: "muted" | "ink";
   /** Crop marks at the title's corners, each with a dot inside. */
   titleMarks?: boolean;
+  /** The scope of work, as tags under the dek: what the project involved,
+   *  read up front with the pitch rather than found at the very end. */
+  scope?: readonly string[];
+  /** The project at a glance (client, role, team, timeline…), set as a TL;DR
+   *  panel under the tags so a reader has the shape of the project before
+   *  the story starts. Short facts share a row; long ones (a role written out
+   *  in a sentence) get two columns each. */
+  facts?: readonly { label: string; value: string }[];
   frameLabel: string;
   /** The hero plate. `ratio` defaults to 16:9, and `objectPosition` anchors
    *  the crop when the artwork's own ratio differs from it. Omit `src` and the
@@ -158,6 +192,16 @@ export default function CaseHero({
           >
             {dek}
           </p>
+          {scope?.length ? (
+            <ul aria-label="Scope of work" className="mx-auto mt-7 flex max-w-[640px] flex-wrap justify-center gap-2">
+              {scope.map((item) => (
+                <li key={item} className="type-caption text-chip-text bg-tag/40 px-3 py-1.5">
+                  {item}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {facts?.length ? <Tldr facts={facts} /> : null}
         </div>
       </div>
 

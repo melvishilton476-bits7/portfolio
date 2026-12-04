@@ -5,6 +5,8 @@ import Footer from "@/components/Footer";
 import TitleBand from "@/components/TitleBand";
 import Game from "@/components/game/Game";
 import MoleFigure from "@/components/game/MoleFigure";
+import FigmaTitle from "@/components/playground/FigmaTitle";
+import Showcase, { Piece, type ShowItem } from "@/components/playground/Showcase";
 
 /* The two tells. Sampled from the design, and the same periwinkle the rest of
    the site accents with — the friendly one wears the brand colour. */
@@ -31,9 +33,38 @@ const PEST = "#f00010";
 export const metadata: Metadata = pageMeta({
   title: "Playground",
   description:
-    "Pixel Pests & Pixel Pets: whack as many pixel pests as you can in sixty seconds, and spare the pets.",
+    "Small things Melvis Hilton made that are worth a look on their own (a motion reel, a loading screen, an interaction), and Pixel Pests & Pixel Pets, a sixty-second whack-a-mole.",
   path: "/playground",
 });
+
+/** The small things up top. Clips live in public/playground/: the reel is
+ *  the showreel cut down to 640 × 360, Focal Schools' loader is recorded off
+ *  its live page, and Willxo is a screen recording of the page scrolling. */
+const SHOWCASE: ShowItem[] = [
+  {
+    kind: "Showreel",
+    title: "Motion reel",
+    video: "/playground/showreel.mp4",
+    ratio: 16 / 9,
+  },
+  {
+    kind: "Loading screen",
+    title: "Focal Schools",
+    url: "focal-schools.vercel.app",
+    video: "/playground/focal-loading.mp4",
+    ratio: 16 / 9,
+  },
+  {
+    kind: "Interaction",
+    title: "Willxo · the ball of sand",
+    url: "willxo-site-one.vercel.app",
+    // A screen recording of the page itself (not just its canvas), scrolled
+    // from just above the ball through all three steps: the sand morphs and
+    // the cards slide in.
+    video: "/playground/willxo-site.mp4",
+    ratio: 16 / 9,
+  },
+];
 
 /** One half of the legend: the character, then what to do about it.
  *
@@ -112,6 +143,26 @@ export default function PlaygroundPage() {
     <>
       <Nav />
       <main className="flex-1 overflow-x-clip">
+        {/* SMALL THINGS, NOT CASE STUDIES. The page opens on the pieces that
+            are worth a look on their own; the game follows. The title is set
+            as a selected Figma frame, in the top left. */}
+        <section aria-labelledby="playground-title" className="page-container pt-12 pb-24 md:pt-32 md:pb-32">
+          {/* Title and its line top left; the first piece takes the top right,
+              the rest follow in a row underneath. */}
+          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-3">
+            <div className="lg:col-span-2">
+              <FigmaTitle id="playground-title">Playground</FigmaTitle>
+              <p className="type-note text-ink-muted mt-6 max-w-[24rem]">
+                Small things I made that are worth a look on their own. Not case studies, just the fun bits.
+              </p>
+            </div>
+            <Piece item={SHOWCASE[0]} n={1} />
+          </div>
+          <div className="mt-6 lg:-mt-10">
+            <Showcase items={SHOWCASE.slice(1)} from={2} />
+          </div>
+        </section>
+
         {/* ONE SCREEN, NOT A STACK OF PADDINGS. The header, the instruction
             line and the legend take the height they need off the top; the
             arena is the only thing that grows, so the ground band lands on the
@@ -122,16 +173,16 @@ export default function PlaygroundPage() {
             where a full-height section would run the ground straight underneath
             it. There the section just flows at its natural height. */}
         <section
-          aria-labelledby="playground-title"
-          className="relative flex flex-col pt-12 md:min-h-svh md:pt-28"
+          aria-labelledby="game-title"
+          className="relative flex flex-col pt-12 md:min-h-svh md:pt-16"
         >
           <TitleBand>
-            <h1
-              id="playground-title"
+            <h2
+              id="game-title"
               className="type-heading text-ink-hero text-center"
             >
               FIGHT BAD DESIGN WITH ME
-            </h1>
+            </h2>
           </TitleBand>
 
           <Game brief={<Brief />} />

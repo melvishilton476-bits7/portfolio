@@ -1,6 +1,5 @@
 import Image from "next/image";
 import CaseHero from "@/components/case/CaseHero";
-import CaseOverview from "@/components/case/CaseOverview";
 import CaseKicker from "@/components/case/CaseKicker";
 import CaseYouTube from "@/components/case/CaseYouTube";
 import DashRule from "@/components/DashRule";
@@ -231,6 +230,21 @@ export default function DrawTheLineCaseStudy() {
         // at 40% of the frame, the same share Titan's wordmark takes.
         image={{ src: "/case/draw-the-line/hero-bg.png", ratio: 1469 / 829, objectPosition: "center" }}
         lockup={{ src: "/case/draw-the-line/hero-lockup.png", width: 1208, height: 1208, artboard: 3020 }}
+        scope={[
+            "Primary Research",
+            "Research Synthesis",
+            "Study Design",
+            "Participatory Methods",
+            "Facilitation",
+          ]}
+        facts={[
+            { label: "Role", value: "Research lead" },
+            { label: "Team", value: "Five students" },
+            { label: "Client", value: "Going to School" },
+            { label: "Timeline", value: "4 months" },
+            { label: "Stage", value: "Shipped" },
+            { label: "Surface", value: "Workshop" },
+          ]}
       />
 
       {/* ── CONTEXT ─────────────────────────────────────────────────────────
@@ -835,25 +849,9 @@ export default function DrawTheLineCaseStudy() {
         </section>
       </div>
 
-      <div className="page-container pt-24 pb-32 sm:pt-32">
-        <CaseOverview
-          rows={[
-            { label: "Role", value: "Research lead" },
-            { label: "Team", value: "Five students" },
-            { label: "Client", value: "Going to School" },
-            { label: "Timeline", value: "4 months" },
-            { label: "Stage", value: "Shipped" },
-            { label: "Surface", value: "Workshop" },
-          ]}
-          scope={[
-            "Primary Research",
-            "Research Synthesis",
-            "Study Design",
-            "Participatory Methods",
-            "Facilitation",
-          ]}
-        />
-      </div>
+      {/* Breathing room before Next Stops; the overview that sat here
+          now opens the page as the TL;DR under the hero. */}
+      <div aria-hidden className="pb-24 sm:pb-32" />
     </>
   );
 }
