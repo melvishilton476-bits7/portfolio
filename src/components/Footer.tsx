@@ -53,11 +53,11 @@ function FooterLink({ name, href }: { name: string; href: string }) {
   return (
     <Link
       href={href}
-      // Brackets hug the label (Figma node 505:1274): Space Grotesk 16px with
-      // -0.08em tracking, ~13px from the left crop mark to the text, the frame
+      // Brackets hug the label (Figma node 505:1274): Geist 16px (the site's
+      // reading voice) at -0.01em, ~13px from the left crop mark to the text, the frame
       // ~34px tall. px-[9px]/py-[3px] + the crop marks sitting 4px outside the
       // padding box land those exact offsets.
-      className="font-display group relative inline-flex min-w-[80px] items-center gap-2 px-[9px] py-[3px] text-[1rem] font-normal leading-[20px] tracking-[-0.08em] text-ink transition-colors hover:text-accent-strong"
+      className="font-body group relative inline-flex min-w-[80px] items-center gap-2 px-[9px] py-[3px] text-[1rem] font-normal leading-[20px] tracking-[-0.01em] text-ink transition-colors hover:text-accent-strong"
     >
       {/* TL — dot nested inside the crook (down-right of the corner). */}
       <span aria-hidden className={`${W} -left-1 -top-1 group-hover:translate-x-[2px] group-hover:translate-y-[2px]`}>
@@ -196,7 +196,7 @@ export default function Footer() {
           {/* Full width on phones: at 62% the heading broke into three ragged
               lines ("Thank You for / your / Curiosity !"). */}
           <div className="relative max-w-full sm:max-w-[62%] lg:max-w-[58%]">
-            <p className="type-caption text-ink-muted">Come Again Soon</p>
+            <p className="type-small text-ink-muted">Come Again Soon</p>
             {/* A <p>, NOT a heading: this is a decorative sign-off, so keeping it
                 out of the document outline stops it ranking as a peer of the real
                 sections (Sights to See / Side Streets / Contact). It still wears

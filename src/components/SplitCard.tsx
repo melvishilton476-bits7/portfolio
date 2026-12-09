@@ -2,13 +2,11 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { Geist } from "next/font/google";
 import Placeholder from "./Placeholder";
 import CursorFollower from "./CursorFollower";
 import type { Project } from "./ProjectPanel";
 
 // Same body face the quote used on the old dark card (the Zenxo lab study).
-const geist = Geist({ subsets: ["latin"] });
 
 const CURSOR_LABEL = "Go ahead click, Don’t be shy";
 
@@ -142,7 +140,7 @@ export default function SplitCard({
           <div className="relative flex h-full flex-col px-6 pt-6 pb-4 md:px-8 md:pt-8">
             <h3 className="type-subheading m-0 leading-none text-white">{title}</h3>
             <p
-              className={`${geist.className} m-0 mt-4 text-[15px] font-normal leading-[22.5px] tracking-normal text-white/60`}
+              className="type-body-sm m-0 mt-4 text-white/60"
             >
               {quote}
             </p>

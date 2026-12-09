@@ -82,7 +82,7 @@ export default function Contact() {
             ml-[26px] (matching the bracket's own -26px offset). */}
         <div className="relative mt-12 ml-[26px] inline-block sm:ml-[calc(72px+clamp(1.25rem,4vw,2.75rem))]">
           <SubtitleCorners />
-          <p className="type-caption text-ink-muted leading-none" style={{ fontSize: "0.9375rem" }}>
+          <p className="type-tagline text-ink-muted">
             Let&rsquo;s have a <span className="text-ink-alt">chat.</span>
           </p>
         </div>

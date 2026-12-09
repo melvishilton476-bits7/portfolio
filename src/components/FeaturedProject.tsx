@@ -2,12 +2,9 @@
 
 import { useRef } from "react";
 import Image from "next/image";
-import { Geist } from "next/font/google";
 import Placeholder from "./Placeholder";
 import CursorFollower from "./CursorFollower";
 
-// The quote is set in Geist, the body face tried on the Zenxo lab case study.
-const geist = Geist({ subsets: ["latin"] });
 
 /** Constant across every project — the pointer speaks for the section, not
     for any one piece of work. */
@@ -98,7 +95,7 @@ export default function FeaturedProject({
           // and leaving the title to lead on size alone. Dropping the class also
           // retires the inline font-size that only existed to out-specify it
           // (.type-label is unlayered and beat Tailwind's text utilities).
-          className={`${geist.className} mt-5 text-center text-[15px] font-normal leading-[22.5px] tracking-normal text-white`}
+          className="type-body-sm mt-5 text-center text-white"
           // The card is the link; the quote is a description, not a target.
           aria-hidden
         >

@@ -60,6 +60,7 @@
   --font-sans: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   --font-ui: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   /* Typewriter — the same JetBrains as --font-mono, kept as its own name so
      the struck quote on the print can be re-faced without touching code type.
      Courier New is the fallback: the one typewriter metric every platform
@@ -327,6 +328,52 @@ body {
   font-family: var(--font-display);
   font-size: 0.9375rem; /* 15px */
   letter-spacing: var(--text-caption--letter-spacing);
+}
+
+/* ---- Reading voice (Geist) -------------------------------------------
+   Space Grotesk is the display voice: headings, titles, labels, captions,
+   buttons. Geist is the reading voice: any sentence that explains something.
+   Homepage only for now; the rest of the site still sets Geist by hand.
+   These set face, size, leading and tracking only, never colour, so the
+   ink comes from the text-* utility beside them. */
+
+/* The hero's greeting and intro line. 15 → 17px. */
+.type-intro {
+  font-family: var(--font-body);
+  font-size: var(--text-lead);
+  line-height: 1.45;
+  letter-spacing: -0.015em;
+  font-weight: 400;
+}
+
+/* One-line section subtitles under a heading: "Problems walked into…",
+   "Keep wandering.", "Let's have a chat." 15px, set solid. */
+.type-tagline {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1;
+  letter-spacing: -0.01em;
+  font-weight: 400;
+}
+
+/* What a project is, in a sentence or two: Work card descriptions, the
+   featured quote, Side Streets blurbs. 14px; two lines fit the 60px band. */
+.type-body-sm {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  letter-spacing: -0.005em;
+  font-weight: 400;
+}
+
+/* A short sign-off or aside at caption scale: the footer's "Come Again
+   Soon". 13px. */
+.type-small {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  letter-spacing: -0.005em;
+  font-weight: 400;
 }
 
 /* Instrument readout — the uppercase monospace micro-labels: the Playground's
@@ -4711,17 +4758,11 @@ body {
   --btn-paper: #171717;
 }
 
-/* Mosaic fill — the hero ring's texture on the site's filled periwinkle
-   shapes: soft periwinkle/green blocks (public/textures/mosaic.svg, 4px
-   cells) under a fine, still film grain. Home only for now. The shapes keep
-   their own entrance/flicker/sweep animations, which this doesn't touch. */
+/* Mosaic fill — the site's small filled accents (bars, squares, corner
+   marks): plain periwinkle, no texture and no gradient. Kept as a class so
+   every accent changes in one place. */
 .mosaic-fill {
-  background-image: url("/textures/grain.svg"), url("/textures/mosaic.svg");
-  background-size: 120px 120px, 128px 128px;
-  /* Start partway into the tile, where it is mostly periwinkle. */
-  background-position: 0 0, -36px -52px;
-  background-blend-mode: soft-light, normal;
-  image-rendering: pixelated;
+  background: #8581ff;
 }
 
 /* Zenxo mascot halo: a slow wander. */

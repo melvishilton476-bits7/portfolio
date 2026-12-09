@@ -5,9 +5,7 @@ import SelectedName from "./SelectedName";
 import StackRow from "./StackRow";
 import HeroAccents from "./HeroAccents";
 import EngineerDecode from "./EngineerDecode";
-import { Geist } from "next/font/google";
 
-const geist = Geist({ subsets: ["latin"] });
 
 /**
  * Hero — headline, lead, tech-stack row, and the "Take a tour" CTA.
@@ -56,10 +54,10 @@ export default function Hero() {
           <HeroHalo className="pointer-events-none absolute left-[calc(50%-15.75%)] top-[calc(50%-28%-36px)] h-[56%] w-[31.5%]" />
         </div>
 
-        {/* Greeting — matches the lead's size (same type-lead token) rather
+        {/* Greeting — matches the lead's size (same type-intro token) rather
             than a smaller eyebrow; keeps its own darker ink colour and weight
             since it still reads first, just no longer at a different scale. */}
-        <p className={`${geist.className} mb-3 text-lead font-normal leading-[1.4] tracking-[-0.015em] text-ink`}>
+        <p className="type-intro mb-3 text-ink">
           Hello, I am Melvis,
         </p>
 
@@ -95,7 +93,7 @@ export default function Hero() {
 
         {/* Lead */}
         <p
-          className={`${geist.className} mt-6 max-w-[494px] text-balance text-lead font-normal leading-[1.45] tracking-[-0.015em] text-[rgba(50,64,79,0.6)]`}
+          className="type-intro mt-6 max-w-[494px] text-balance text-[rgba(50,64,79,0.6)]"
         >
           I help build and simplify systems that
           <br />

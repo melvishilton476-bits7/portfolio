@@ -240,19 +240,23 @@ function CardFoot({ p }: { p: SideProject }) {
   return (
     <div className="flex flex-col">
       {/* Blurb bounces in as the band rules start drawing. The
-          flex wrapper keeps the vertical centring within the fixed 60px band;
+          flex wrapper keeps the vertical centring within the fixed 72px band;
           RevealText renders a normal text-centred <p> so words wrap cleanly. */}
-      <div className="flex h-[60px] items-center justify-center px-6">
+      {/* 72px, not 60 + a 12px gap above the button: the band's dashed top
+          rule sits on this box's top edge, so the old gap left the text 9px
+          under the rule and 21px over the button. Same total height (72 + 40),
+          so the band decoration still lines up. */}
+      <div className="flex h-[72px] items-center justify-center px-6">
         <RevealText
           text={p.blurb}
-          className="type-caption text-center leading-snug text-ink-muted"
+          className="type-body-sm text-center text-ink-muted"
           {...BAND_TRIGGER}
         />
       </div>
       <a
         href={p.href}
         {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="btn-bracket relative mt-3 flex h-10 w-full"
+        className="btn-bracket relative flex h-10 w-full"
       >
         <span className="type-caption">
           View Project{p.external ? <span className="sr-only"> (opens on Behance in a new tab)</span> : null}
@@ -329,14 +333,14 @@ function UpcomingCard() {
       </div>
       <div className="mt-auto pt-[clamp(28px,3vw,52px)]">
         <div className="flex flex-col">
-          <div className="flex h-[60px] items-center justify-center px-6">
+          <div className="flex h-[72px] items-center justify-center px-6">
             <RevealText
               text="Something new is taking shape. It lands here when it's ready."
-              className="type-caption text-center leading-snug text-ink-muted"
+              className="type-body-sm text-center text-ink-muted"
               {...BAND_TRIGGER}
             />
           </div>
-          <div aria-hidden className="btn-bracket pointer-events-none relative mt-3 flex h-10 w-full">
+          <div aria-hidden className="btn-bracket pointer-events-none relative flex h-10 w-full">
             <span className="type-caption text-ink-muted">In progress</span>
           </div>
         </div>
@@ -416,9 +420,12 @@ export function StreetSection({
         <header className="mb-16 sm:mb-20">
           <div className="relative inline-block">
             <Cluster variant="tl" enter="0.2s" className="absolute left-0 -top-[22px] hidden lg:block" />
-            <Cluster variant="bl" enter="0.5s" className="absolute left-0 -bottom-[14px] hidden lg:block" />
+            {/* The lower pair clears the tagline by the same ~8px the upper
+                pair leaves above the heading's capitals: -28px puts the 20px
+                box 8px under the tagline's line box. */}
+            <Cluster variant="bl" enter="0.5s" className="absolute left-0 -bottom-[28px] hidden lg:block" />
             <Cluster variant="tr" enter="0.35s" className="absolute -right-[23px] -top-[22px] hidden lg:block" />
-            <Cluster variant="br" enter="0.65s" className="absolute -right-[23px] -bottom-[14px] hidden lg:block" />
+            <Cluster variant="br" enter="0.65s" className="absolute -right-[23px] -bottom-[28px] hidden lg:block" />
             {/* The left mark sits flush on the text's left edge (0) while the
                 right mark sits 46px past its right edge — the pair aren't
                 symmetric around the text. Shifting the text right by half
@@ -428,7 +435,7 @@ export function StreetSection({
                 so it lands back at its original spot once the text's shift
                 grows this box by the same 23px. */}
             <h2 className="type-heading text-ink-alt lg:ml-[23px]">{title}</h2>
-            <p className="type-caption mt-3 leading-none lg:ml-[23px]" style={{ fontSize: "0.9375rem" }}>
+            <p className="type-tagline mt-3 lg:ml-[23px]">
               <span className="text-ink-muted">{lead}</span>{" "}
               <span className="text-ink-alt">{tail}</span>
             </p>
