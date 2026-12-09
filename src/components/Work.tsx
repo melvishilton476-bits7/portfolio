@@ -5,7 +5,6 @@ import type { CSSProperties, KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import SplitCard from "./SplitCard";
 import ProjectPanel, { type Project } from "./ProjectPanel";
-import SlideHands from "./SlideHands";
 import Asterisk from "./Asterisk";
 import DotCluster, { PAIR_V, PAIR_D, TRIO, type Cluster } from "./DotCluster";
 import HatchCell from "./HatchCell";
@@ -526,7 +525,7 @@ export default function Work() {
   // hero: rounded top, a shadow cast onto the hero above it, and z-10 to sit
   // in front. No page-container on the section itself — the pinned carousel
   // needs full viewport width to clip against, so each branch applies its own
-  // gutters. No overflow-clip here either: the hands overhang the top edge.
+  // gutters.
   return (
     <section
       id="work"
@@ -536,7 +535,6 @@ export default function Work() {
       aria-label="Sights to See"
       className="relative z-10 border-t border-black/[0.08] bg-background py-24 sm:py-32"
     >
-      <SlideHands />
       <div className={`page-container ${reduce ? "" : "lg:hidden"}`}>
         <StaticWork />
       </div>

@@ -1002,51 +1002,13 @@ body {
 }
 
 /* ============================================================================
-   SLIDE HANDS: grab-the-wall entrance (see SlideHands.tsx)
-   The inner layer flips about the slab's edge line (`--edge` down the hand):
-   flipped (scaleY −1) the fingers point up and the back hangs below the edge,
-   where the outer layer's clip hides it "behind" the slab. It rises, then
-   folds over (scaleY −1 → 0 → 1). The clip lifts at the same 58% mark the
-   fold passes flat, so the back swings up into view as the fingers hook on.
-   Before `data-grip` is set the hands wait in the hidden 0% pose; under
-   reduced motion none of this applies and they simply sit gripping.
-   ========================================================================== */
-/* Slide-in: each hand starts off its own side of the screen, already in its
-   grip pose on the edge, and slides along the line into place: a quick move,
-   a small overshoot (3% of the travel), then it settles. The right hand runs
-   ~110ms behind the left. --from is set per hand in SlideHands.tsx. */
-@media (prefers-reduced-motion: no-preference) {
-  .slide-hand-inner {
-    transform: translateX(var(--from));
-  }
-  .slide-hands[data-grip] .slide-hand-inner {
-    animation: hand-slide 0.7s var(--grip-delay, 0ms) both;
-  }
-}
-
-@keyframes hand-slide {
-  0% {
-    transform: translateX(var(--from));
-    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
-  }
-  72% {
-    transform: translateX(calc(var(--from) * -0.03));
-    animation-timing-function: ease-in-out;
-  }
-  100% {
-    transform: none;
-  }
-}
-
-/* ============================================================================
-   SLIDE HANDS
-   The draped hands over the "Sights to See" slab carry an animated
-   roughen-edges "boil" (feTurbulence + feDisplacementMap in Hand.tsx). Drop
-   the whole filter for anyone who prefers reduced motion, leaving the clean
-   static hand. `filter: none` (CSS) overrides the SVG `filter` attribute.
+   BOILING DOODLES
+   The doodles carry an animated roughen-edges "boil" (feTurbulence +
+   feDisplacementMap). Drop the whole filter for anyone who prefers reduced
+   motion, leaving the clean static drawing. `filter: none` (CSS) overrides
+   the SVG `filter` attribute.
    ========================================================================== */
 @media (prefers-reduced-motion: reduce) {
-  .hand-boil,
   .tl-boil,
   .fireplace-boil,
   .asterisk-boil,
