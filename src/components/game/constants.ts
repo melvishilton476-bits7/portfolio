@@ -18,7 +18,7 @@ export const GROUND_FILL = "#f4f4ff";
 export const GROUND_LINE = "#e6e5ff";
 
 /* ---- Round ---------------------------------------------------------------- */
-export const DURATION_MS = 60_000;
+export const DURATION_MS = 30_000;
 
 /** How often the loop wakes. Not a frame rate — nothing moves on the JS side.
  *  Moles travel on CSS keyframes; this only decides when one is born, when one

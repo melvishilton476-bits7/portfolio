@@ -1,14 +1,11 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import DashRule from "./DashRule";
 import HatchCell from "./HatchCell";
 
-const PURPLE = "#8581ff";
-const AMBER = "#ffae00";
 
 /**
  * The site's section opener: a heading centred between two full-bleed dashed
- * rules, bracketed by periwinkle hatch cells, with the small amber chip sitting
- * on the top rule out in the left margin.
+ * rules, bracketed by periwinkle hatch cells.
  *
  * The vocabulary is not new — it is what opens Contact ("Come have a seat!")
  * and the About page, lifted here as a component because the Playground page
@@ -32,22 +29,8 @@ export default function TitleBand({
   cell?: number;
   className?: string;
 }) {
-  const chip = (style: CSSProperties, cls: string) => (
-    <span aria-hidden className={`absolute ${cls}`} style={style} />
-  );
   return (
     <div className={`page-container relative ${className}`}>
-      {/* The one warm accent on the page, used the way the hero uses it: once,
-          small, and off to the side where it marks the rule rather than
-          competing with the title. */}
-      <span aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
-        {chip(
-          { left: 30, top: -28, width: 37, height: 28, border: `1px solid ${PURPLE}` },
-          "accent-flicker-b",
-        )}
-        {chip({ left: 36, top: -21, width: 26, height: 14, background: AMBER }, "accent-flicker-a")}
-      </span>
-
       <div className="title-band relative flex items-center justify-center">
         <DashRule edge="top" />
         <DashRule edge="bottom" />

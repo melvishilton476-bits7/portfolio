@@ -4,6 +4,7 @@ import Placeholder from "./Placeholder";
 import HatchCell from "./HatchCell";
 import DashRule from "./DashRule";
 import RevealText from "./RevealText";
+import ShapeSwap from "./ShapeSwap";
 
 /**
  * SIDE STREETS — the second projects showcase (Figma node 488:448). Where
@@ -28,8 +29,7 @@ const PURPLE = "#8581ff";
 /**
  * The archive proper — work that isn't one of the three flagship case studies
  * pinned above in "Sights to See". Most of it leaves the site outright
- * (Behance); ebb is the one exception, a spec piece with its own short page
- * here rather than a full case study — "keep wandering" covers both kinds.
+ * (Behance).
  *
  * Deliberately disjoint from "Sights to See" itself, though: repeating those
  * three below would have turned the second showcase into a louder copy of the
@@ -87,19 +87,6 @@ const PROJECTS: SideProject[] = [
     thumb: "/work/mirzam.webp",
     thumbAlt:
       "Sage-green Mirzam chocolate bars, each carrying a stamp illustration of a houseboat on a Kashmiri lake, with a paisley-embossed bar and a tin beside them.",
-  },
-  {
-    // The one card here that stays on-site: ebb has its own short page
-    // (see src/case-studies/ebb.tsx) rather than a full case study, so it
-    // sits in the archive, not in "Sights to See" — but the link is internal,
-    // no `external`, same as any other project on this site.
-    title: "EBB | MOTION",
-    blurb:
-      "A 55-second spec brand film for Headspace, introducing ebb — a calm-focused AI companion.",
-    href: "/work/ebb-headspace",
-    thumb: "/case/ebb/poster.webp",
-    thumbAlt:
-      "The closing frame of the ebb film: the character asleep above the Headspace lockup and the line “Calm can always find its way home.”",
   },
 ];
 
@@ -159,7 +146,7 @@ function TitleCorners() {
  *  scatter animation as the hero periwinkles — a load entrance then a sparse
  *  flicker loop (accent-flicker-a/-b), staggered by `enter`. Desktop only. */
 function Cluster({ variant, className, enter }: { variant: "tl" | "bl" | "tr" | "br"; className: string; enter: string }) {
-  const filled: CSSProperties = { background: PURPLE };
+  const filled: CSSProperties = {}; // painted by .mosaic-fill
   const outline: CSSProperties = { border: `1px solid ${PURPLE}` };
   // [style, cornerClasses, flickerClass] for the two squares per variant.
   const layout: Record<typeof variant, [CSSProperties, string, string][]> = {
@@ -175,7 +162,7 @@ function Cluster({ variant, className, enter }: { variant: "tl" | "bl" | "tr" | 
       {layout[variant].map(([style, corner, flicker], i) => (
         <span
           key={i}
-          className={`absolute size-[10px] ${corner} ${flicker}`}
+          className={`absolute size-[10px] ${corner} ${flicker} ${style === filled ? "mosaic-fill" : ""}`}
           style={{ ...style, ["--enter" as string]: enter } as CSSProperties}
         />
       ))}
@@ -265,7 +252,7 @@ function CardFoot({ p }: { p: SideProject }) {
       <a
         href={p.href}
         {...(p.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-        className="relative mt-3 flex h-10 items-center justify-center bg-btn-dark text-white/90 transition-opacity hover:opacity-90"
+        className="btn-bracket relative mt-3 flex h-10 w-full"
       >
         <span className="type-caption">
           View Project{p.external ? <span className="sr-only"> (opens on Behance in a new tab)</span> : null}
@@ -313,7 +300,52 @@ function BandDecor() {
   );
 }
 
-function Row({ pair }: { pair: SideProject[] }) {
+/** The card that holds an odd row's empty column: no project yet, just the
+ *  a selection box spinning through shapes — a new one is being built. Same anatomy as a
+ *  project card (crop-marked title, ink mount, blurb, bar) so the grid reads
+ *  as four, but the bar is a status, not a link. */
+function UpcomingCard() {
+  return (
+    <article aria-label="A new project, in progress" className="group relative z-10 flex flex-col">
+      <div className="flex flex-col">
+        <div className="relative mb-5 py-1.5">
+          <TitleCorners />
+          <h3 className="type-subheading text-shimmer text-center uppercase">
+            IN THE WORKS
+            {/* Loading dots: they appear one by one inside the same shimmer
+                (see .loading-dots in globals.css). */}
+            <span aria-hidden className="loading-dots">
+              <span>.</span>
+              <span>.</span>
+              <span>.</span>
+            </span>
+          </h3>
+        </div>
+        <div className="bg-ink p-[clamp(10px,1.6vw,18px)]">
+          <div className="relative w-full overflow-hidden" style={{ aspectRatio: "388 / 216" }}>
+            <ShapeSwap className="absolute inset-0" />
+          </div>
+        </div>
+      </div>
+      <div className="mt-auto pt-[clamp(28px,3vw,52px)]">
+        <div className="flex flex-col">
+          <div className="flex h-[60px] items-center justify-center px-6">
+            <RevealText
+              text="Something new is taking shape. It lands here when it's ready."
+              className="type-caption text-center leading-snug text-ink-muted"
+              {...BAND_TRIGGER}
+            />
+          </div>
+          <div aria-hidden className="btn-bracket pointer-events-none relative mt-3 flex h-10 w-full">
+            <span className="type-caption text-ink-muted">In progress</span>
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+function Row({ pair, upcoming = false }: { pair: SideProject[]; upcoming?: boolean }) {
   return (
     <div
       className="relative grid grid-cols-1 gap-y-12 lg:grid-cols-[1fr_var(--gut)_1fr] lg:gap-y-0"
@@ -338,6 +370,8 @@ function Row({ pair }: { pair: SideProject[] }) {
             <CardFoot p={pair[1]} />
           </div>
         </article>
+      ) : upcoming ? (
+        <UpcomingCard />
       ) : (
         // An odd project count: hold the column so the row's band decoration
         // still spans the full grid rather than collapsing to one card's width.
@@ -355,6 +389,7 @@ export function StreetSection({
   lead,
   tail,
   projects,
+  upcoming = false,
 }: {
   id: string;
   title: string;
@@ -362,6 +397,8 @@ export function StreetSection({
   lead: string;
   tail: string;
   projects: SideProject[];
+  /** Fill an odd row's empty column with the in-progress card. */
+  upcoming?: boolean;
 }) {
   return (
     <section
@@ -401,7 +438,7 @@ export function StreetSection({
         <div className="flex flex-col gap-16 sm:gap-24 lg:gap-0">
           {pairUp(projects).map((pair, i) => (
             <div key={i} className={i > 0 ? "lg:mt-24" : ""}>
-              <Row pair={pair} />
+              <Row pair={pair} upcoming={upcoming} />
             </div>
           ))}
         </div>
@@ -411,5 +448,5 @@ export function StreetSection({
 }
 
 export default function SideStreets() {
-  return <StreetSection id="side-streets" title="SIDE STREETS" lead="Keep" tail="wandering." projects={PROJECTS} />;
+  return <StreetSection id="side-streets" title="SIDE STREETS" lead="Keep" tail="wandering." projects={PROJECTS} upcoming />;
 }

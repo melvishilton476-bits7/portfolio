@@ -1,10 +1,13 @@
-import type { CSSProperties } from "react";
 import DashRule from "@/components/DashRule";
 import HatchCell from "@/components/HatchCell";
 import GrowOnView from "@/components/GrowOnView";
 import CropFrame from "@/components/CropFrame";
 import { BLUE } from "../Polaroid";
 import BeachStage, { StageNetwork } from "./BeachStage";
+import { Geist } from "next/font/google";
+
+// Body face for the bio, as on the work card and the Zenxo lab study.
+const geist = Geist({ subsets: ["latin"] });
 
 /**
  * The top of the About page: the title band, then the bio, the portrait and the
@@ -30,8 +33,6 @@ import BeachStage, { StageNetwork } from "./BeachStage";
  * portrait first — a face is a better thing to land on than six lines of prose.
  */
 
-const PURPLE = "#8581ff";
-const AMBER = "#ffae00";
 
 /* The two tracks, against the source's own 1137-wide page.
    The left one is the PRINT'S STAGE, not the card: 524 source px carrying the
@@ -44,37 +45,6 @@ const AMBER = "#ffae00";
    from a constant — Tailwind reads source text, and a name assembled at runtime
    never reaches the stylesheet. */
 
-/** The loose periwinkle squares that drift around the site's section openers.
- *  Two clusters straddling the band diagonally — one above the top rule on the
- *  left, one below the bottom rule on the right — mirroring the pairs that
- *  bracket the Contact form. Desktop only: at phone width they crowd the
- *  heading instead of framing it.
- *
- *  Offsets are the source's, measured from the top rule (`top`) or the bottom
- *  rule (`bottom`), so a cluster keeps its relationship to the line it hangs
- *  off however the band's height resolves. */
-function BandAccents() {
-  const sq = (style: CSSProperties, cls = "") => (
-    <span aria-hidden className={`absolute ${cls}`} style={style} />
-  );
-  return (
-    <span aria-hidden className="pointer-events-none absolute inset-0 hidden lg:block">
-      {/* Upper cluster: a stepped pair sitting on the top rule. */}
-      {sq({ left: 202, top: -22, width: 8, height: 7, background: PURPLE }, "accent-flicker-a")}
-      {sq({ left: 210, top: -15, width: 7, height: 7, background: PURPLE }, "accent-flicker-b")}
-      {sq({ left: 202, top: -8, width: 8, height: 7, background: PURPLE }, "accent-flicker-a")}
-      {/* The amber bar in its periwinkle outline — the site's one warm accent,
-          used here the way the hero uses it: once, small, off to the side. */}
-      {sq({ left: 10, top: -20, width: 37, height: 28, border: `1px solid ${PURPLE}` }, "accent-flicker-b")}
-      {sq({ left: 16, top: -13, width: 26, height: 14, background: AMBER }, "accent-flicker-a")}
-      {/* Right cluster, above the top rule out toward the right edge. */}
-      {sq({ right: 40, top: -26, width: 10, height: 9, background: PURPLE }, "accent-flicker-b")}
-      {sq({ right: 32, top: -18, width: 8, height: 8, background: PURPLE }, "accent-flicker-a")}
-      {sq({ right: 40, top: -10, width: 10, height: 8, background: PURPLE }, "accent-flicker-b")}
-    </span>
-  );
-}
-
 export default function AboutIntroLab() {
   // Top clearance is only needed from md up: the nav is fixed to the top there
   // and to the BOTTOM below it, where this padding would just be an empty
@@ -86,7 +56,6 @@ export default function AboutIntroLab() {
           weight: at 38px across a full container the old two-line setting left
           a hole under the second line that nothing filled. */}
       <div className="page-container relative">
-        <BandAccents />
         <div className="title-band relative flex items-center justify-center">
           <DashRule edge="top" />
           <DashRule edge="bottom" />
@@ -148,58 +117,64 @@ export default function AboutIntroLab() {
               </p>
             </CropFrame>
 
-            <p className="type-note text-ink-alt leading-relaxed">
-              I like working <strong className="font-medium">with people</strong>, on{" "}
-              <strong className="font-medium">products for people</strong> — and pushing the limits
-              on how <strong className="font-medium">platforms and tech</strong> interact with them.
-            </p>
+            {/* The bio as one tight block: 12px between paragraphs, as on
+                Rachel Chen's about, rather than the column's 36px gap. */}
+            <div className="flex flex-col gap-3">
+              {/* Hierarchy by colour, not weight (as on Rachel Chen's about):
+                  the lead statement in full ink, everything after it in muted
+                  grey, the links lifted back to ink. All in Geist, regular. */}
+              <p className={`${geist.className} text-[15px] leading-[22.5px] tracking-[-0.005em] text-ink`}>
+                I like working with people, on products for people — and pushing the limits on how
+                platforms and tech interact with them.
+              </p>
 
-            <div className="type-note text-ink-alt leading-relaxed">
-              {/* One paragraph, no bullets: the likes run on as a single sentence. */}
-              <p>
-                Outside of design and research, I like reading up on random biology, dribbling
-                past three people on the football pitch (on average), performing gluttony at
-                obscure restaurants, and watching one movie a week and calling myself a
-                cinephile.
+              <div className={`${geist.className} text-[15px] leading-[22.5px] tracking-[-0.005em] text-[rgba(50,64,79,0.55)]`}>
+                {/* One paragraph, no bullets: the likes run on as a single sentence. */}
+                <p>
+                  Outside of design and research, I like reading up on random biology, dribbling
+                  past three people on the football pitch (on average), performing gluttony at
+                  obscure restaurants, and watching one movie a week and calling myself a
+                  cinephile.
+                </p>
+              </div>
+
+              {/* Last in the column rather than centred under the whole row: it
+                  is the end of what the page is saying, and it belongs to the
+                  voice saying it. */}
+              {/* External links carry rel="noreferrer" — target="_blank" hands
+                  the new tab a window.opener back to this page without it. */}
+              {/* Same type-note as the two blocks above it. It was a caption —
+                  a smaller token — which read as a footnote to the column rather
+                  than the last thing the column says. */}
+              <p className={`${geist.className} text-[15px] leading-[22.5px] tracking-[-0.005em] text-[rgba(50,64,79,0.55)]`}>
+                To befriend me or hire me, reach out on{" "}
+                <a
+                  href="https://www.linkedin.com/in/melvis-hilton-1b2982291"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-ink underline decoration-ink/30 underline-offset-[3px] transition-colors hover:decoration-ink"
+                >
+                  LinkedIn
+                </a>
+                ,{" "}
+                <a
+                  href="https://www.instagram.com/melvis_18_08_/"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-ink underline decoration-ink/30 underline-offset-[3px] transition-colors hover:decoration-ink"
+                >
+                  Instagram
+                </a>
+                , or by{" "}
+                <a
+                  href="mailto:melvishilton476@gmail.com"
+                  className="text-ink underline decoration-ink/30 underline-offset-[3px] transition-colors hover:decoration-ink"
+                >
+                  email
+                </a>
+                —can&rsquo;t wait to meet you!
               </p>
             </div>
-
-            {/* Last in the column rather than centred under the whole row: it
-                is the end of what the page is saying, and it belongs to the
-                voice saying it. */}
-            {/* External links carry rel="noreferrer" — target="_blank" hands
-                the new tab a window.opener back to this page without it. */}
-            {/* Same type-note as the two blocks above it. It was a caption —
-                a smaller token — which read as a footnote to the column rather
-                than the last thing the column says. */}
-            <p className="type-note text-ink-alt leading-relaxed">
-              To befriend me or hire me, reach out on{" "}
-              <a
-                href="https://www.linkedin.com/in/melvis-hilton-1b2982291"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-ink font-medium underline decoration-from-font underline-offset-2 transition-colors"
-              >
-                LinkedIn
-              </a>
-              ,{" "}
-              <a
-                href="https://www.instagram.com/melvis_18_08_/"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-ink font-medium underline decoration-from-font underline-offset-2 transition-colors"
-              >
-                Instagram
-              </a>
-              , or by{" "}
-              <a
-                href="mailto:melvishilton476@gmail.com"
-                className="hover:text-ink font-medium underline decoration-from-font underline-offset-2 transition-colors"
-              >
-                email
-              </a>
-              —can&rsquo;t wait to meet you!
-            </p>
           </div>
         </GrowOnView>
       </div>

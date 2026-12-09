@@ -3,6 +3,10 @@ import DashRule from "@/components/DashRule";
 import HatchCell from "@/components/HatchCell";
 import CropFrame from "@/components/CropFrame";
 import GrowOnView from "@/components/GrowOnView";
+import { Geist } from "next/font/google";
+
+// Same face, size and greys as the bio above (AboutIntroLab).
+const geist = Geist({ subsets: ["latin"] });
 
 /**
  * "MY JOURNEY" — the places the work happened.
@@ -126,7 +130,7 @@ export default function Journey() {
                         Ticket use — and globals.css says out loud why the tier
                         is weight 400: a card title must never read heavier than
                         a section sub-heading. */}
-                    <h3 className="type-subheading-sm text-ink-alt">
+                    <h3 className={`${geist.className} m-0 text-[18px] font-medium leading-none tracking-[-0.01em] text-ink`}>
                       {stop.name}
                     </h3>
                     {/* Hairline box, not a filled chip: the dates are a fact
@@ -138,7 +142,7 @@ export default function Journey() {
                         border on the site darker and thinner than every other
                         one, and the caption tier replaces a 9px that no token
                         backed and that sat below even the nav's 11px. */}
-                    <span className="type-caption text-ink-alt flex h-[26px] items-center justify-center border border-black/25 px-3 whitespace-nowrap">
+                    <span className={`${geist.className} flex h-[24px] items-center justify-center border border-black/15 px-2.5 text-[12px] whitespace-nowrap text-[rgba(50,64,79,0.55)]`}>
                       {stop.dates}
                     </span>
                   </div>
@@ -154,7 +158,7 @@ export default function Journey() {
                       does not move when the type grows silently narrows the
                       column, and 338px at 15px is a five-line stack of short
                       lines. */}
-                  <p className="type-note text-ink-alt mt-6 max-w-[405px] leading-relaxed">
+                  <p className={`${geist.className} mt-5 max-w-[420px] text-[15px] leading-[22.5px] tracking-[-0.005em] text-[rgba(50,64,79,0.55)]`}>
                     {stop.body}
                   </p>
                 </CropFrame>

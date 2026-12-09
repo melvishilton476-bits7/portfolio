@@ -13,12 +13,42 @@ import { useEffect, useRef, type ReactNode } from "react";
  * than a few pixels swallows the click that ends it, so a drag never opens
  * whatever it started on. Vertical scrolling is left to the page.
  */
-export default function DragCanvas({ children, label }: { children: ReactNode; label: string }) {
+export default function DragCanvas({ children, label, center = false }: { children: ReactNode; label: string; center?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  // Each edge fade only shows while there is more to see that way, so the
+  // first and last columns aren't washed out when you're parked at an end.
+  useEffect(() => {
+    const el = ref.current;
+    const wrap = wrapRef.current;
+    if (!el || !wrap) return;
+    const sync = () => {
+      wrap.dataset.atStart = String(el.scrollLeft <= 2);
+      wrap.dataset.atEnd = String(el.scrollLeft >= el.scrollWidth - el.clientWidth - 2);
+    };
+    sync();
+    el.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    return () => {
+      el.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
+    // A field laid out round its middle opens on its middle.
+    if (center) el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    // Or open with a marked child ([data-canvas-start]) in the middle.
+    const start = el.querySelector<HTMLElement>("[data-canvas-start]");
+    if (start) {
+      const box = start.getBoundingClientRect();
+      const frame = el.getBoundingClientRect();
+      el.scrollLeft += box.left + box.width / 2 - (frame.left + frame.width / 2);
+      el.dispatchEvent(new Event("scroll"));
+    }
     let down = false;
     let startX = 0;
     let startLeft = 0;
@@ -60,11 +90,11 @@ export default function DragCanvas({ children, label }: { children: ReactNode; l
       window.removeEventListener("pointerup", onUp);
       el.removeEventListener("click", onClick, true);
     };
-  }, []);
+  }, [center]);
 
-  const edge = "pointer-events-none absolute inset-y-0 z-10 w-[12vw] max-w-[180px]";
+  const edge = "pointer-events-none absolute inset-y-0 z-10 w-[22vw] max-w-[340px] transition-opacity duration-300";
   return (
-    <div className="relative ml-[calc(50%-50vw)] w-screen">
+    <div ref={wrapRef} className="group/canvas relative ml-[calc(50%-50vw)] w-screen">
       <div
         ref={ref}
         role="region"
@@ -74,15 +104,15 @@ export default function DragCanvas({ children, label }: { children: ReactNode; l
       >
         {children}
       </div>
-      {/* The edges: a backdrop blur that fades out toward the middle, under a
-          white wash that does the same. */}
+      {/* The edges: a wide, gentle white wash, no blur, so the cells ease out
+          rather than hit a wall. */}
       <span
         aria-hidden
-        className={`${edge} left-0 bg-gradient-to-r from-white via-white/70 to-transparent backdrop-blur-[3px] [mask-image:linear-gradient(to_right,#000_30%,transparent)]`}
+        className={`${edge} left-0 group-data-[at-start=true]/canvas:opacity-0 bg-gradient-to-r from-white/90 via-white/40 to-transparent`}
       />
       <span
         aria-hidden
-        className={`${edge} right-0 bg-gradient-to-l from-white via-white/70 to-transparent backdrop-blur-[3px] [mask-image:linear-gradient(to_left,#000_30%,transparent)]`}
+        className={`${edge} right-0 group-data-[at-end=true]/canvas:opacity-0 bg-gradient-to-l from-white/90 via-white/40 to-transparent`}
       />
     </div>
   );

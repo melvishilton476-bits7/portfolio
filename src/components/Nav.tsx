@@ -25,8 +25,8 @@ const NAV_ITEMS = [
 /**
  * Top navigation — a bordered bar with registration dots on its corners, the
  * logo emblem, and a sliding periwinkle underline marking the active item.
- * Fixed to the top on desktop, the bottom on mobile (where labels collapse to
- * icons). Labels run the letter-swap hover effect; the underline is keyed off
+ * Fixed to the top, sm and up (labels collapse to icons below md). Phones get
+ * a separate plain text row instead (see the <header> below). Labels run the letter-swap hover effect; the underline is keyed off
  * click state, not hover, so the two never interact.
  *
  * Deliberately one component rather than a generic ui/ primitive taking an
@@ -45,18 +45,7 @@ export default function Nav() {
   );
   const [clickedTab, setClickedTab] = useState(NAV_ITEMS[0].name);
   const activeTab = routeActive ? routeActive.name : clickedTab;
-  const [isMobile, setIsMobile] = useState(false);
   const [visible, setVisible] = useState(true);
-
-  useEffect(() => {
-    const handleResize = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-
-    handleResize();
-    window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
-  }, []);
 
   // Reveal on scroll-up, hide on scroll-down — always shown near the very top.
   // A single pixel of upward motion is NOT enough: we accumulate upward
@@ -122,10 +111,9 @@ export default function Nav() {
 
   useEffect(() => clearIdle, []);
 
-  // The bar hides by sliding off its own edge: up on desktop (pinned top),
-  // down on mobile (pinned bottom). Horizontal centring stays on the CSS
-  // `translate` utility, so framer's `y` composes without fighting it.
-  const hiddenY = isMobile ? 96 : -96;
+  // The bar hides by sliding up off the top. Horizontal centring stays on the
+  // CSS `translate` utility, so framer's `y` composes without fighting it.
+  const hiddenY = -96;
 
   /** The bar's own box, dots and all, so the resume button beside it reads as
    *  a second piece of the same nav. */
@@ -140,9 +128,36 @@ export default function Nav() {
 
   return (
     <>
+    {/* Phones: a plain text row that stays at the top. Page names in sentence
+        case, the current one in periwinkle, the rest muted; the résumé as an
+        icon on the right. No box, no dots: just a hairline under it. */}
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-black/[0.06] bg-white/90 backdrop-blur-sm sm:hidden">
+      <nav aria-label="Main" className="flex h-12 items-center gap-4 px-5">
+        {NAV_ITEMS.map((item) => {
+          const isActive = activeTab === item.name;
+          return (
+            <Link
+              key={item.name}
+              href={item.url}
+              onClick={() => setClickedTab(item.name)}
+              aria-current={isActive ? "page" : undefined}
+              className={cn(
+                "py-2 text-[14px] tracking-[-0.01em] transition-colors",
+                isActive ? "text-[#8581ff]" : "text-neutral-400",
+              )}
+            >
+              {item.name}
+            </Link>
+          );
+        })}
+        <a href={RESUME} download aria-label="Download résumé (PDF)" className="ml-auto p-2 -mr-2 text-neutral-400">
+          <ArrowDownToLine size={16} strokeWidth={1.75} />
+        </a>
+      </nav>
+    </header>
+
     {/* Resume: its own small bar at the top right, level with the main one,
-        hiding and returning with it. sm and up; on phones the bar sits at the
-        bottom as icons, and the resume rides along in it instead. */}
+        hiding and returning with it. sm and up. */}
     <motion.div
       initial={false}
       animate={{ y: visible ? 0 : -96, opacity: visible ? 1 : 0 }}
@@ -174,7 +189,7 @@ export default function Nav() {
         if (scrollY.get() >= TOP_PX) scheduleIdle();
       }}
       className={cn(
-        "fixed bottom-0 sm:bottom-auto sm:top-0 left-1/2 -translate-x-1/2 z-50 mb-6 sm:mb-0 sm:pt-6",
+        "fixed top-0 left-1/2 -translate-x-1/2 z-50 hidden pt-6 sm:block",
         !visible && "pointer-events-none",
       )}
     >
@@ -233,10 +248,6 @@ export default function Nav() {
           );
         })}
 
-        {/* Phones only: the résumé as one more icon in the bottom bar. */}
-        <a href={RESUME} download aria-label="Download résumé (PDF)" className="px-1 py-2 text-neutral-900 sm:hidden">
-          <ArrowDownToLine size={18} strokeWidth={2} />
-        </a>
       </nav>
     </motion.div>
     </>

@@ -145,7 +145,7 @@ const SHOTS: Shot[] = [
   { id: "fun-05", src: "/about/fun-05.webp", alt: "A full table of food mid-meal", at: [645, 1583, 126.485, 126.485], note: "more gluttony" },
   { id: "fun-03", src: "/about/fun-03.webp", alt: "Three friends leaning in for a selfie", at: [298, 1644, 126.485, 126.485], note: "More food (Saadhya) with my boys" },
   { id: "fun-06", src: "/about/fun-06.webp", alt: "A road at dusk with two figures walking along it", at: [498.62, 1717.21, 126.485, 126.485], note: "Meditative" },
-  { id: "fun-07", src: "/about/fun-07.webp", alt: "A group of children sitting together outdoors", at: [765.52, 1721.86, 126.485, 126.485], mount: 4, mountColor: "#7b9aff", note: "My first love" },
+  { id: "fun-07", src: "/about/fun-07.webp", alt: "A group of children sitting together outdoors", at: [765.52, 1721.86, 126.485, 126.485], mount: 2, mountColor: "#7b9aff", note: "My first love" },
   { id: "fun-08", src: "/about/fun-08.webp", alt: "Melvis working at a laptop in low light", at: [463.77, 1859, 126.485, 126.485], note: "Obsessing over that 2px gap" },
   { id: "fun-09", src: "/about/fun-09.webp", alt: "A boat moored on a backwater", at: [627.32, 1888.37, 126.485, 126.485], note: "fishing like a professional :)" },
   { id: "fun-11", src: "/about/fun-11.webp", alt: "A stack of books seen spine-on", at: [849.39, 1971, 126.485, 126.485], note: "Words of Greatness" },
@@ -281,7 +281,7 @@ function Mount({
          printed at any size but the source's, and the frame would eat into the
          photograph. */
       style={{
-        border: `${bare ? swq(shot.mount ?? 5) : `${shot.mount ?? 5}px`} solid ${
+        border: `${bare ? swq(shot.mount ?? 2.5) : `${shot.mount ?? 2.5}px`} solid ${
           bare ? "transparent" : shot.mountColor ?? PURPLE
         }`,
       }}
@@ -308,7 +308,7 @@ function Mount({
  *  and the wobble would flatten against all four edges. */
 function MountOutline({ shot, boilId }: { shot: Shot; boilId: string }) {
   const [, , w, h] = shot.at;
-  const sw = shot.mount ?? 5;
+  const sw = shot.mount ?? 2.5;
   return (
     <svg
       aria-hidden
@@ -648,7 +648,7 @@ export default function FunGrid() {
               {/* Round joins and caps: the boil puts a kink at each interior
                   joint, and a default miter turns every one of those into a
                   spike once the angle gets tight. */}
-              <g stroke={PURPLE} strokeWidth={5} strokeLinejoin="round" strokeLinecap="round">
+              <g stroke={PURPLE} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round">
                 {JOINS.map((j, i) => {
                   const [x1, y1] = endpoint(j.a, j.au, j.av, 0, 0);
                   const [x2, y2] = endpoint(j.b, j.bu, j.bv, 0, 0);
@@ -733,7 +733,7 @@ export default function FunGrid() {
                 source sets it; anchoring it left would let the ragged edge
                 drift as the stage scales. */}
             <span
-              className="absolute leading-snug"
+              className="absolute uppercase leading-snug"
               style={{ left: pct(508, "x"), top: pct(1640, "y"), fontSize: cqType(13.925) }}
             >
               I always welcome
@@ -741,7 +741,7 @@ export default function FunGrid() {
               food and sports!!
             </span>
             <span
-              className="absolute text-right leading-snug"
+              className="absolute text-right uppercase leading-snug"
               style={{ right: size(STAGE_W - (973.22 - OX), "x"), top: pct(2106, "y"), fontSize: cqType(13.925) }}
             >
               Don&rsquo;t get lost here,

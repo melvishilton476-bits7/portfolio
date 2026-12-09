@@ -955,6 +955,43 @@ body {
 }
 
 /* ============================================================================
+   SLIDE HANDS: grab-the-wall entrance (see SlideHands.tsx)
+   The inner layer flips about the slab's edge line (`--edge` down the hand):
+   flipped (scaleY −1) the fingers point up and the back hangs below the edge,
+   where the outer layer's clip hides it "behind" the slab. It rises, then
+   folds over (scaleY −1 → 0 → 1). The clip lifts at the same 58% mark the
+   fold passes flat, so the back swings up into view as the fingers hook on.
+   Before `data-grip` is set the hands wait in the hidden 0% pose; under
+   reduced motion none of this applies and they simply sit gripping.
+   ========================================================================== */
+/* Slide-in: each hand starts off its own side of the screen, already in its
+   grip pose on the edge, and slides along the line into place: a quick move,
+   a small overshoot (3% of the travel), then it settles. The right hand runs
+   ~110ms behind the left. --from is set per hand in SlideHands.tsx. */
+@media (prefers-reduced-motion: no-preference) {
+  .slide-hand-inner {
+    transform: translateX(var(--from));
+  }
+  .slide-hands[data-grip] .slide-hand-inner {
+    animation: hand-slide 0.7s var(--grip-delay, 0ms) both;
+  }
+}
+
+@keyframes hand-slide {
+  0% {
+    transform: translateX(var(--from));
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+  72% {
+    transform: translateX(calc(var(--from) * -0.03));
+    animation-timing-function: ease-in-out;
+  }
+  100% {
+    transform: none;
+  }
+}
+
+/* ============================================================================
    SLIDE HANDS
    The draped hands over the "Sights to See" slab carry an animated
    roughen-edges "boil" (feTurbulence + feDisplacementMap in Hand.tsx). Drop
@@ -1853,6 +1890,21 @@ body {
   }
 }
 
+/* Work card (SplitCard) from md up: one mask on the whole card punches a
+   round notch top and bottom on the image/text seam, which sits at 1.6/2.6 of
+   the width (grid 1.6fr 1fr). One mask rather than a quarter-cut on each half,
+   so there's no hairline where two cuts meet. Radius matches NOTCH. */
+@media (min-width: 48rem) {
+  .split-notch {
+    --seam: calc(100% * 1.6 / 2.6); /* grid 1.6fr 1fr */
+    mask-image:
+      radial-gradient(circle 10px at var(--seam) 0, transparent 98%, #000 100%),
+      radial-gradient(circle 10px at var(--seam) 100%, transparent 98%, #000 100%);
+    mask-composite: intersect;
+    -webkit-mask-composite: source-in;
+  }
+}
+
 /* The perforation. Drawn as a gradient rather than `border-dashed` so the
    dash rhythm matches the source (2.72 on, 2.72 off) instead of the
    browser's own. Inset past the notches so it spans notch to notch. */
@@ -2337,7 +2389,7 @@ body {
      mode the label is wider than this and it stops applying. */
   min-width: var(--dot);
   padding: 0;
-  border-radius: 999px;
+  border-radius: 0;
   background: var(--dot-bg);
   /* Inset rather than a border, so the ring costs no layout and the capsule's
      height stays exactly --dot / --pill-h. */
@@ -4602,4 +4654,143 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .pp-rings { animation: none; }
+}
+
+/* ============================================================================
+   BUTTONS — the site's two button styles.
+   .btn-solid    the primary: a plain black block, white type.
+   .btn-bracket  the secondary: a pale box with a hairline edge and four dark
+                 corner brackets, drawn as background gradients so it needs no
+                 extra markup.
+   Both read --btn-ink / --btn-paper, so a dark panel (the contact form)
+   flips them by setting the two variables instead of new classes.
+   ========================================================================== */
+.btn-solid,
+.btn-bracket {
+  --btn-ink: #171717;
+  --btn-paper: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.5rem;
+  transition: background-color 200ms ease, color 200ms ease, opacity 200ms ease;
+}
+.btn-solid {
+  background: var(--btn-ink);
+  color: var(--btn-paper);
+}
+.btn-solid:hover {
+  opacity: 0.86;
+}
+.btn-bracket {
+  --l: 9px;
+  --t: 1.5px;
+  --mark: color-mix(in srgb, var(--btn-ink) 78%, transparent);
+  color: var(--btn-ink);
+  background:
+    linear-gradient(var(--mark), var(--mark)) top left / var(--l) var(--t),
+    linear-gradient(var(--mark), var(--mark)) top left / var(--t) var(--l),
+    linear-gradient(var(--mark), var(--mark)) top right / var(--l) var(--t),
+    linear-gradient(var(--mark), var(--mark)) top right / var(--t) var(--l),
+    linear-gradient(var(--mark), var(--mark)) bottom left / var(--l) var(--t),
+    linear-gradient(var(--mark), var(--mark)) bottom left / var(--t) var(--l),
+    linear-gradient(var(--mark), var(--mark)) bottom right / var(--l) var(--t),
+    linear-gradient(var(--mark), var(--mark)) bottom right / var(--t) var(--l),
+    color-mix(in srgb, var(--btn-ink) 4%, transparent);
+  background-repeat: no-repeat;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn-ink) 9%, transparent);
+}
+.btn-bracket:hover {
+  background-color: color-mix(in srgb, var(--btn-ink) 8%, transparent);
+}
+/* On a dark panel. */
+.btn-invert {
+  --btn-ink: #ffffff;
+  --btn-paper: #171717;
+}
+
+/* Mosaic fill — the hero ring's texture on the site's filled periwinkle
+   shapes: soft periwinkle/green blocks (public/textures/mosaic.svg, 4px
+   cells) under a fine, still film grain. Home only for now. The shapes keep
+   their own entrance/flicker/sweep animations, which this doesn't touch. */
+.mosaic-fill {
+  background-image: url("/textures/grain.svg"), url("/textures/mosaic.svg");
+  background-size: 120px 120px, 128px 128px;
+  /* Start partway into the tile, where it is mostly periwinkle. */
+  background-position: 0 0, -36px -52px;
+  background-blend-mode: soft-light, normal;
+  image-rendering: pixelated;
+}
+
+/* Zenxo mascot halo: a slow wander. */
+@keyframes zx-drift {
+  0%, 100% { translate: 0 0; }
+  33% { translate: 6% -5%; }
+  66% { translate: -5% 4%; }
+}
+
+/* Text shimmer — the "in progress" label sweep (Side Streets' upcoming
+   card). The text sits in the muted ink and a band of the heading ink
+   travels across it left to right, the way loading labels do. The band is
+   a gradient clipped to the glyphs; the gradient is three times the text's
+   width, so sliding it from one end to the other carries the band fully
+   off both sides, and the loop has a beat of plain grey between passes. */
+@keyframes text-shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+.text-shimmer {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--color-ink-muted) 0%,
+    var(--color-ink-muted) 38%,
+    var(--color-ink-alt) 50%,
+    var(--color-ink-muted) 62%,
+    var(--color-ink-muted) 100%
+  );
+  background-size: 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: text-shimmer 2.2s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-shimmer {
+    animation: none;
+    color: var(--color-ink-alt);
+    background: none;
+  }
+}
+
+/* Loading dots for a .text-shimmer label. The shimmer is the parent's
+   background showing through its glyphs, so a dot can't be hidden with
+   opacity: the gradient would still paint through it. Instead a hidden dot
+   is painted in the page colour, and a shown dot goes transparent to let the
+   shimmer through. They step in one, two, three, then clear, and always keep
+   their space, so the title never shifts. */
+.loading-dots > span {
+  color: transparent;
+  animation: loading-dot-1 1.6s steps(1, end) infinite;
+}
+.loading-dots > span:nth-child(2) { animation-name: loading-dot-2; }
+.loading-dots > span:nth-child(3) { animation-name: loading-dot-3; }
+@keyframes loading-dot-1 {
+  0% { color: var(--color-background); }
+  25%, 100% { color: transparent; }
+}
+@keyframes loading-dot-2 {
+  0% { color: var(--color-background); }
+  50%, 100% { color: transparent; }
+}
+@keyframes loading-dot-3 {
+  0% { color: var(--color-background); }
+  75%, 100% { color: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-dots > span {
+    animation: none;
+    color: inherit;
+  }
 }

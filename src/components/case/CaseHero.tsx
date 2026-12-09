@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import Image from "next/image";
 import GrowOnView from "../GrowOnView";
 import Placeholder from "../Placeholder";
@@ -38,7 +37,6 @@ const TILT_LIMIT_DEG = 4;
 const lockupWidth = (width: number, artboard: number) =>
   `${((width / artboard) * 100).toFixed(2)}%`;
 
-const PURPLE = "#8581ff";
 
 /** Eased opacity stops (white → transparent) — a plain two-stop linear ramp
  *  over a dark fill reads to the eye as an abrupt wall of white partway
@@ -156,17 +154,6 @@ export default function CaseHero({
     <header className="pt-32 sm:pt-40">
       <div className="page-container">
         <div className="relative mx-auto max-w-[820px] text-center">
-          {/* Registration squares flanking the title — the hero's own marks. */}
-          <span
-            aria-hidden
-            className="accent-flicker-a absolute -left-[10px] top-[54px] hidden size-[10px] lg:block"
-            style={{ background: PURPLE, ["--enter" as string]: "0.5s" } as CSSProperties}
-          />
-          <span
-            aria-hidden
-            className="accent-flicker-b absolute -right-[10px] top-[54px] hidden size-[10px] lg:block"
-            style={{ border: `1px solid ${PURPLE}`, ["--enter" as string]: "0.7s" } as CSSProperties}
-          />
 
           <p className="type-caption text-ink-muted uppercase tracking-[0.14em]">{eyebrow}</p>
           {titleMarks ? (

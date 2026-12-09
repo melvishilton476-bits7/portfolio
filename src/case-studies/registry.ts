@@ -2,7 +2,6 @@ import type { ComponentType } from "react";
 import TitanCaseStudy from "./titan";
 import NagarholeCaseStudy from "./nagarhole";
 import ZenxoCaseStudy from "./zenxo";
-import EbbCaseStudy from "./ebb";
 import DrawTheLineCaseStudy from "./draw-the-line";
 import StrotaCaseStudy from "./strota";
 
@@ -42,13 +41,6 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     description:
       "A canvas could show what a form never could. Keeping the form next to it is the reason traders actually learned it.",
     Component: ZenxoCaseStudy,
-  },
-  "ebb-headspace": {
-    name: "ebb",
-    title: "ebb — a calm-focused AI companion for Headspace",
-    description:
-      "A 55-second spec motion piece: sensory overload stripped back, layer by layer, until only breath and calm remain. Concept, script, animation and edit solo in After Effects.",
-    Component: EbbCaseStudy,
   },
   "draw-the-line": {
     name: "Draw the Line",

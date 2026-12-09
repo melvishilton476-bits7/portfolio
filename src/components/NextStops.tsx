@@ -65,17 +65,6 @@ const STOPS: { slug: string; project: SideProject }[] = [
       thumbAlt: "A black leopard at the waterline, with the Nagarhole wordmark.",
     },
   },
-  {
-    slug: "ebb-headspace",
-    project: {
-      title: "EBB | MOTION",
-      blurb: "A 55-second spec brand film for Headspace, introducing ebb — a calm-focused AI companion.",
-      href: "/work/ebb-headspace",
-      thumb: "/case/ebb/poster.webp",
-      thumbAlt:
-        "The closing frame of the ebb film: the character asleep above the Headspace lockup and the line “Calm can always find its way home.”",
-    },
-  },
 ];
 
 export default function NextStops({ current }: { current: string }) {

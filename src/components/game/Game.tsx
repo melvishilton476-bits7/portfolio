@@ -114,7 +114,11 @@ export default function Game({ brief }: { brief?: ReactNode }) {
     setMoles(next);
   }, []);
 
-  const finish = useCallback(() => {
+  /** True when the player stopped the round themselves, not the clock. */
+  const [quit, setQuit] = useState(false);
+
+  const finish = useCallback((early = false) => {
+    setQuit(early);
     setPhase("over");
     showMoles([]);
     setMarks([]);
@@ -291,14 +295,14 @@ export default function Game({ brief }: { brief?: ReactNode }) {
             <button type="button" className="pp-btn type-readout" onClick={start}>
               START
             </button>
-            <p className="type-readout text-ink-muted">60 SECONDS · GO</p>
+            <p className="type-readout text-ink-muted">30 SECONDS · GO</p>
           </div>
         )}
 
         {phase === "over" && (
           <div className="pp-overlay">
             <div className="pp-card">
-              <p className="type-readout text-ink-muted">TIME UP</p>
+              <p className="type-readout text-ink-muted">{quit ? "GAME ENDED" : "TIME UP"}</p>
               <p className="pp-card__score">{score}</p>
               <p className="type-readout text-ink-muted">
                 {beaten ? "NEW BEST" : `BEST ${best}`}
@@ -314,6 +318,20 @@ export default function Game({ brief }: { brief?: ReactNode }) {
       {/* The ground the moles stand on: full-bleed, so the line runs off both
           edges of the screen the way the design draws it. */}
       <div aria-hidden className="pp-ground" />
+
+      {/* A way out mid-round, for anyone who has seen enough: it ends the
+          round on the spot and shows the score so far. */}
+      {playing && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => finish(true)}
+            className="type-readout text-ink-muted underline decoration-dashed underline-offset-4 transition-colors hover:text-ink"
+          >
+            END GAME
+          </button>
+        </div>
+      )}
     </div>
   );
 }

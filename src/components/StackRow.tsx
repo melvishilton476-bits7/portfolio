@@ -20,10 +20,7 @@ const STACK = [
   { name: "Cursor", src: "/stack/cursor.webp" },
   { name: "Claude", src: "/stack/claude.png" },
   { name: "Codex", src: "/stack/codex.png" },
-  { name: "Illustrator", src: "/stack/illustrator.png" },
-  { name: "Photoshop", src: "/stack/photoshop.png" },
   { name: "After Effects", src: "/stack/after-effects.png" },
-  { name: "Premiere Pro", src: "/stack/premiere-pro.png" },
 ];
 
 // Bouncy spring — low damping ratio gives the overshoot/settle "bounce".

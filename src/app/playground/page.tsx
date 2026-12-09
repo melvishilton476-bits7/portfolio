@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
+import SoundClip from "@/components/playground/SoundClip";
+import ZenxoMascot from "@/components/playground/ZenxoMascot";
+import StrotaComponents from "@/components/playground/StrotaComponents";
+import PixelBall from "@/components/PixelBall";
 import { pageMeta } from "@/lib/seo";
 import Nav from "@/components/Nav";
 import Footer from "@/components/Footer";
 import TitleBand from "@/components/TitleBand";
 import Game from "@/components/game/Game";
 import MoleFigure from "@/components/game/MoleFigure";
-import FigmaTitle from "@/components/playground/FigmaTitle";
-import Showcase, { Piece, type ShowItem } from "@/components/playground/Showcase";
+import { SpecimenGrid, type ShowItem } from "@/components/playground/Showcase";
 
 /* The two tells. Sampled from the design, and the same periwinkle the rest of
    the site accents with — the friendly one wears the brand colour. */
@@ -33,7 +36,7 @@ const PEST = "#f00010";
 export const metadata: Metadata = pageMeta({
   title: "Playground",
   description:
-    "Small things Melvis Hilton made that are worth a look on their own (a motion reel, a loading screen, an interaction), and Pixel Pests & Pixel Pets, a sixty-second whack-a-mole.",
+    "Small things Melvis Hilton made that are worth a look on their own (a motion reel, a loading screen, an interaction), and Pixel Pests & Pixel Pets, a thirty-second whack-a-mole.",
   path: "/playground",
 });
 
@@ -55,6 +58,8 @@ const SHOWCASE: ShowItem[] = [
     url: "focal-schools.vercel.app",
     video: "/playground/focal-loading.mp4",
     poster: "/playground/focal-loading.jpg",
+    start: 0.7,
+    end: 3.2,
     ratio: 16 / 9,
   },
   {
@@ -66,6 +71,8 @@ const SHOWCASE: ShowItem[] = [
     // the cards slide in.
     video: "/playground/willxo-site.mp4",
     poster: "/playground/willxo-site.jpg",
+    start: 1.5,
+    end: 13.5,
     scale: 1.12,
     ratio: 16 / 9,
   },
@@ -79,7 +86,54 @@ const SHOWCASE: ShowItem[] = [
     poster: "/playground/zenxo-site.jpg",
     ratio: 960 / 496,
     scale: 1.2,
-  }
+  },
+  {
+    kind: "Character",
+    title: "Zenxo · the chat mascot",
+    live: <ZenxoMascot />,
+    bare: true,
+    ratio: 16 / 9,
+  },
+  {
+    // Moved here from its own case-study page: a 55-second spec film for
+    // Headspace. Plays muted; the speaker button brings in the voiceover.
+    kind: "Motion · spec",
+    title: "ebb · Headspace",
+    live: <SoundClip src="/playground/ebb.mp4" poster="/case/ebb/poster.webp" label="ebb, a spec film for Headspace" />,
+    ratio: 16 / 9,
+  },  {
+    kind: "Explainer video",
+    title: "Atmanirbhar Bharat · sustainable energy",
+    live: <SoundClip src="/playground/atmanirbhar.mp4" poster="/playground/atmanirbhar.jpg" label="Atmanirbhar Bharat, a motion piece on sustainable energy" />,
+    ratio: 16 / 9,
+  },
+
+  {
+    // Nine exploratory components from the Strota file, turning through four
+    // small groups in one cell rather than taking nine.
+    kind: "UI components",
+    title: "Strota · exploratory components",
+    live: <StrotaComponents />,
+    // No frame: the components sit on the grid as they are, each with its
+    // own shadow, so they get the whole cell.
+    bare: true,
+    ratio: 1,
+  },
+  {
+    // The pixel Pokéball (components/PixelBall): a hand-drawn sphere that
+    // tosses, rocks three times and clicks. Kept small in its cell.
+    kind: "Pixel exploration",
+    title: "Pokéball",
+    live: (
+      <div className="flex h-full w-full items-center justify-center">
+        <PixelBall palette="classic" width="clamp(110px, 32%, 170px)" />
+      </div>
+    ),
+    bare: true,
+    ratio: 1,
+    // Its own cell, so it never takes a slot meant for the pieces above.
+    place: { c: 5, r: 2, w: 1, h: 1 },
+  },
 ];
 
 /** One half of the legend: the character, then what to do about it.
@@ -130,7 +184,7 @@ function Brief() {
           <span className="font-medium" style={{ color: PEST }}>
             PIXEL PESTS
           </span>{" "}
-          IN 1 MINUTE.{" "}
+          IN 30 SECONDS.{" "}
           {/* Breaks where the design breaks, but only once there is a line
               wide enough to hold the first half. */}
           <br className="hidden sm:inline" />
@@ -159,23 +213,25 @@ export default function PlaygroundPage() {
     <>
       <Nav />
       <main className="flex-1 overflow-x-clip">
-        {/* SMALL THINGS, NOT CASE STUDIES. The page opens on the pieces that
-            are worth a look on their own; the game follows. The title is set
-            as a selected Figma frame, in the top left. */}
-        <section aria-labelledby="playground-title" className="page-container pt-12 pb-24 md:pt-32 md:pb-32">
-          {/* Title and its line top left; the first piece takes the top right,
-              the rest follow in a row underneath. */}
-          <div className="grid grid-cols-1 items-start gap-10 lg:grid-cols-3">
-            <div className="lg:col-span-2">
-              <FigmaTitle id="playground-title">Playground</FigmaTitle>
-              <p className="type-note text-ink-muted mt-6 max-w-[24rem]">
-                Small things I made that are worth a look on their own. Not case studies, just the fun bits.
-              </p>
-            </div>
-            <Piece item={SHOWCASE[0]} n={1} />
-          </div>
-          <div className="mt-10">
-            <Showcase items={SHOWCASE.slice(1)} from={2} />
+        {/* SMALL THINGS, NOT CASE STUDIES. The page opens like About: the
+            title between dashed rules, a line under it, then the pieces on a
+            numbered specimen sheet. Empty cells are on purpose. */}
+        <section aria-labelledby="playground-title" className="pt-16 pb-6 md:pt-24 md:pb-8">
+          <TitleBand cell={210}>
+            <h1 id="playground-title" className="type-heading text-ink-hero text-center">
+              PLAYGROUND
+            </h1>
+          </TitleBand>
+          <div className="mt-14">
+            <SpecimenGrid
+              items={SHOWCASE}
+              note={
+                <p className="type-subheading-sm m-0 text-[3.4vw] md:text-[clamp(18px,1.7vw,24px)] leading-[1.3] text-ink">
+                  Small things I made that are worth a look on their own.{" "}
+                  <span className="text-ink-muted">Not case studies, just the fun bits.</span>
+                </p>
+              }
+            />
           </div>
         </section>
 

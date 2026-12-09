@@ -30,7 +30,7 @@ type Status = "idle" | "sending" | "sent" | "error";
  *  taller than the type-caption beside it, so equal padding left the pair
  *  sitting off-level. */
 const actionBtn =
-  "inline-flex h-11 w-full items-center justify-center gap-2 px-5 transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8581ff]";
+  "btn-invert h-11 w-full px-5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8581ff]";
 
 export default function ContactForm() {
   const fieldWell =
@@ -89,8 +89,8 @@ export default function ContactForm() {
           dark face. 10px each. Desktop only. */}
       <span aria-hidden className="pointer-events-none absolute left-0 top-0 hidden lg:block">
         <span
-          className="accent-flicker-a absolute -left-[20px] -top-[20px] size-[10px]"
-          style={{ background: PURPLE, ["--enter" as string]: "0.9s" } as CSSProperties}
+          className="accent-flicker-a mosaic-fill absolute -left-[20px] -top-[20px] size-[10px]"
+          style={{ ["--enter" as string]: "0.9s" } as CSSProperties}
         />
         <span
           className="accent-flicker-b absolute -left-[10px] -top-[10px] size-[10px]"
@@ -99,8 +99,8 @@ export default function ContactForm() {
       </span>
       <span aria-hidden className="pointer-events-none absolute left-full top-[140px] hidden lg:block">
         <span
-          className="accent-flicker-b absolute left-0 top-0 size-[10px]"
-          style={{ background: PURPLE, ["--enter" as string]: "1.3s" } as CSSProperties}
+          className="accent-flicker-b mosaic-fill absolute left-0 top-0 size-[10px]"
+          style={{ ["--enter" as string]: "1.3s" } as CSSProperties}
         />
         <span
           className="accent-flicker-a absolute left-[10px] -top-[10px] size-[10px]"
@@ -166,8 +166,7 @@ export default function ContactForm() {
         <button
           type="submit"
           disabled={status === "sending"}
-          className={`${actionBtn} text-white hover:brightness-110 disabled:cursor-wait disabled:opacity-70`}
-          style={{ background: PURPLE }}
+          className={`${actionBtn} btn-solid disabled:cursor-wait disabled:opacity-70`}
         >
           <span className="type-caption font-medium">{status === "sending" ? "Sending…" : "Send"}</span>
           <span aria-hidden className="leading-none">
@@ -178,10 +177,10 @@ export default function ContactForm() {
           href={LINKEDIN}
           target="_blank"
           rel="noreferrer noopener"
-          className={`${actionBtn} bg-white/10 text-white hover:bg-white/20`}
+          className={`${actionBtn} btn-bracket`}
         >
           <span className="type-caption font-medium">Go To LinkedIn</span>
-          <span aria-hidden className="text-white/70">
+          <span aria-hidden className="opacity-70">
             &#8599;
           </span>
         </a>

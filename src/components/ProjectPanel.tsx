@@ -2,8 +2,7 @@
 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
-import FeaturedProject from "./FeaturedProject";
-import Ticket from "./Ticket";
+import SplitCard from "./SplitCard";
 import {
   traverse,
   arrive,
@@ -35,8 +34,8 @@ export type Project = {
     adjacent slides. The gutter between them is wide on purpose: it keeps the
     neighbours to a peek at the frame edges, and it's the empty band the
     floating asterisks will later live in. */
-const SLIDE_W = 470;
-const GAP = 260;
+const SLIDE_W = 840;
+const GAP = 160;
 const SLOT = SLIDE_W + GAP;
 
 /** On a wide screen a fixed slot would leave the neighbours floating inside
@@ -176,17 +175,8 @@ export default function ProjectPanel({
 
       {/* Only the centred slide is interactive; the peeking neighbours are
           decorative until they arrive — the button above is the way in. */}
-      <div className="flex flex-col items-center gap-7" inert={!current}>
-        <FeaturedProject
-          title={project.title}
-          quote={project.quote}
-          href={project.href}
-          thumb={project.thumb}
-          thumbAlt={project.thumbAlt}
-          thumbPosition={project.thumbPosition}
-          current={current}
-        />
-        <Ticket {...project} active={current} />
+      <div inert={!current}>
+        <SplitCard project={project} current={current} />
       </div>
     </motion.div>
   );

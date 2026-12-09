@@ -1,7 +1,9 @@
 import Placeholder from "@/components/Placeholder";
 import Decor from "./Decor";
 import LazyVideo from "./LazyVideo";
+import type { ReactNode } from "react";
 import DragCanvas from "./DragCanvas";
+import Vase from "./Vase";
 
 /**
  * The top of /playground: small things worth seeing on their own, not whole
@@ -17,17 +19,27 @@ import DragCanvas from "./DragCanvas";
  */
 
 export type ShowItem = {
+  /** Optional play window in seconds, to trim a slow lead-in or static tail. */
+  start?: number;
+  end?: number;
   title: string;
   /** What it is, in a word or three. */
   kind: string;
   /** For a website: its address (not shown; kept with the piece). */
   url?: string;
+  /** A live piece rendered in place of a clip. */
+  live?: ReactNode;
+  /** No frame (shadow, corner squares): the piece sits straight on the grid. */
+  bare?: boolean;
   /** public/ path of the clip, once recorded. */
   video?: string;
   poster?: string;
   ratio?: number;
   /** Size against the standard piece (1). Some pieces are printed larger. */
   scale?: number;
+  /** Its cell on the specimen grid (column, row, span). Without it, the piece
+   *  takes the PLACE slot for its position in the list. */
+  place?: { c: number; r: number; w: number; h: number };
 };
 
 
@@ -45,7 +57,7 @@ const OFFSET: [number, number][] = [
 export function Piece({ item, n, width }: { item: ShowItem; n: number; width?: number }) {
   const ratio = item.ratio ?? 4 / 3;
   const media = item.video ? (
-    <LazyVideo src={item.video} poster={item.poster} label={item.title} className="absolute inset-0 h-full w-full object-cover" />
+    <LazyVideo src={item.video} poster={item.poster} label={item.title} start={item.start} end={item.end} className="absolute inset-0 h-full w-full object-cover" />
   ) : (
     <Placeholder label={item.kind} ratio={ratio} className="absolute inset-0" />
   );
@@ -110,5 +122,221 @@ export default function Showcase({ items, from = 1 }: { items: readonly ShowItem
         })}
       </div>
     </DragCanvas>
+  );
+}
+
+/** Where each piece lands on the field: left edge as a share of the field's
+ *  width, top in px, and its frame width. Laid out round the middle, where
+ *  the title sits, like stamps scattered round a heading; the outer ones run
+ *  past the screen edge into the fade. */
+const SPOTS: { left: string; top: number; w: number }[] = [
+  { left: "7%", top: 40, w: 470 },
+  { left: "67%", top: 70, w: 420 },
+  { left: "13%", top: 600, w: 460 },
+  { left: "60%", top: 610, w: 500 },
+];
+
+/** Desktop: the title in the middle of a wide field, the pieces scattered
+ *  round it; drag, trackpad or swipe to travel across, edges blurred and
+ *  faded. Below lg: the title, then the pieces in a column. */
+export function Field({ items, title }: { items: readonly ShowItem[]; title: ReactNode }) {
+  return (
+    <>
+      <div className="hidden lg:block">
+        <DragCanvas label="Playground. Drag or scroll sideways to look around." center>
+          <div className="relative h-[1120px] w-[max(100vw,1800px)]">
+            <div className="absolute left-1/2 top-[440px] w-[min(560px,90vw)] -translate-x-1/2 text-center">{title}</div>
+            {items.map((item, i) => {
+              const spot = SPOTS[i % SPOTS.length];
+              return (
+                <div key={item.title} className="absolute" style={{ left: spot.left, top: spot.top, width: spot.w + 48 }}>
+                  <Piece item={item} n={i + 1} width={spot.w} />
+                </div>
+              );
+            })}
+          </div>
+        </DragCanvas>
+      </div>
+      <div className="page-container lg:hidden">
+        <div className="text-center">{title}</div>
+        <div className="mt-12 flex flex-col gap-6">
+          {items.map((item, i) => (
+            <Piece key={item.title} item={item} n={i + 1} />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
+
+/* ============================================================================
+   SPECIMEN GRID
+   The playground as a specimen sheet: a square grid ruled in faint blue-grey
+   hairlines, each cell numbered top-left in small mono, the pieces set into
+   cells (a big one across 2 × 2, wide ones across 2 × 1) and the rest left
+   empty on purpose, ready for what goes there next.
+   ========================================================================== */
+
+const RULE = "rgba(110, 140, 165, 0.22)";
+
+/** Placement on the strip, in item order: column, row, and span (w × h).
+ *  It is the old 5 × 4 sheet cut in half and laid side by side (top half,
+ *  then bottom half), so every piece keeps its size and its neighbours, plus
+ *  three spare columns at the end. Everything not covered is an empty cell. */
+const PLACE: { c: number; r: number; w: number; h: number }[] = [
+  { c: 3, r: 1, w: 2, h: 2 }, // the reel, the big specimen
+  { c: 1, r: 2, w: 2, h: 1 },
+  { c: 6, r: 2, w: 2, h: 1 },
+  { c: 9, r: 1, w: 2, h: 1 },
+  { c: 13, r: 1, w: 1, h: 1 }, // the Zenxo mascot, one cell
+  { c: 9, r: 2, w: 2, h: 1 }, // ebb, where the mascot was
+  { c: 1, r: 1, w: 2, h: 1 }, // Atmanirbhar Bharat, top-left
+  { c: 11, r: 1, w: 2, h: 2 }, // Strota's components, big like the reel
+];
+const COLS = 13;
+/** Empty cells (row-major index from 0) that hold a clay vase until the next
+ *  real piece turns up, and which vase. The rest stay empty on purpose. */
+/** Names for the vase shapes, in the order of SHAPES in Vase.tsx. */
+const VASE_NAMES = ["Amphora", "Round flask", "Tall column", "Bow tie", "Jug", "Squat urn"];
+const VASES: Record<number, number> = { 4: 1, 7: 2, 20: 4, 25: 5 };
+const ROWS = 2;
+
+function Num({ n }: { n: number }) {
+  return (
+    <span aria-hidden className="absolute left-2 top-1.5 font-mono text-[10px] leading-none text-ink-muted/70">
+      {String(n).padStart(2, "0")}
+    </span>
+  );
+}
+
+/** One piece in its cell: the clip level and centred with the selected-frame
+ *  corner squares, its name small underneath. */
+function Specimen({ item, n, span }: { item: ShowItem; n: number; span: number }) {
+  const ratio = item.ratio ?? 16 / 9;
+  return (
+    <article className="relative flex h-full flex-col items-center justify-center px-[8%] pb-4 pt-8">
+      <Num n={n} />
+      {/* Fits the clip inside whatever the cell leaves, wide or tall: the
+          frame takes the smaller of the box's width and its height × ratio. */}
+      <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center [container-type:size]">
+      <div
+        className="relative"
+        // Leaves 44px of the box for the two label lines, so clip and label
+        // sit together as one centred group.
+        style={{ width: `min(${span > 1 ? 86 : 100}cqw, calc((100cqh - 44px) * ${ratio.toFixed(4)}))`, aspectRatio: String(ratio) }}
+      >
+        <div className={`absolute inset-0 ${item.bare ? "" : "overflow-hidden shadow-[0_2px_6px_rgba(23,23,23,0.05),0_14px_32px_-14px_rgba(23,23,23,0.22)]"}`}>
+          {item.live ? (
+            item.live
+          ) : item.video ? (
+            <LazyVideo src={item.video} poster={item.poster} label={item.title} start={item.start} end={item.end} className="absolute inset-0 h-full w-full object-cover" />
+          ) : (
+            <Placeholder label={item.kind} ratio={ratio} className="absolute inset-0" />
+          )}
+        </div>
+        {!item.bare && (["-left-[3px] -top-[3px]", "-right-[3px] -top-[3px]", "-bottom-[3px] -left-[3px]", "-bottom-[3px] -right-[3px]"] as const).map((at) => (
+          <span key={at} aria-hidden className={`absolute size-[5px] bg-[#2c2c2c] ${at}`} />
+        ))}
+      </div>
+      {/* Under the clip, centred: the tag, then what the piece is. */}
+      <div className="mt-3 shrink-0 text-center">
+        <p className="type-caption m-0 leading-tight text-ink-muted">{item.kind}</p>
+        <p className="type-caption m-0 mt-0.5 leading-tight text-ink">{item.title}</p>
+      </div>
+      </div>
+    </article>
+  );
+}
+
+const cell = "relative border-b border-r";
+const ruled = { borderColor: RULE };
+
+/** Where the intro line sits on the strip: a 2 × 1 block of its own, like
+ *  the headline on a specimen sheet. */
+const NOTE = { c: 6, r: 1, w: 2, h: 1 };
+
+export function SpecimenGrid({ items, note }: { items: readonly ShowItem[]; note?: ReactNode }) {
+  const taken = new Set<number>();
+  if (note) for (let x = 0; x < NOTE.w; x++) taken.add((NOTE.r - 1) * COLS + (NOTE.c - 1 + x));
+  const placeOf = (item: ShowItem, i: number) => item.place ?? PLACE[i];
+  items.forEach((item, i) => {
+    const p = placeOf(item, i);
+    if (!p) {
+      if (process.env.NODE_ENV !== "production")
+        console.warn(`SpecimenGrid: "${item.title}" has no cell. Give it a place, or add a slot to PLACE.`);
+      return;
+    }
+    for (let y = 0; y < p.h; y++)
+      for (let x = 0; x < p.w; x++) {
+        const k = (p.r - 1 + y) * COLS + (p.c - 1 + x);
+        if (taken.has(k) && process.env.NODE_ENV !== "production")
+          console.warn(`SpecimenGrid: "${item.title}" overlaps another piece at column ${p.c + x}, row ${p.r + y}.`);
+        taken.add(k);
+      }
+  });
+  const empties = Array.from({ length: COLS * ROWS }, (_, k) => k).filter((k) => !taken.has(k));
+
+  return (
+    <>
+      {/* Two rows, as wide as it needs to be, moved sideways (drag, trackpad,
+          side wheel, swipe). The cell is sized off the screen height so both
+          rows and the title fit in one screen; on phones it's 45vw. Numbers run
+          along the top row, then the bottom. */}
+      <DragCanvas label="Playground pieces. Drag or scroll sideways to see more.">
+        <div
+          className="grid w-max border-t [--cell:45vw] md:[--cell:clamp(180px,calc((100svh-300px)/2),340px)]"
+          style={{
+            ...ruled,
+            gridTemplateColumns: `repeat(${COLS}, var(--cell))`,
+            gridTemplateRows: `repeat(${ROWS}, var(--cell))`,
+          }}
+        >
+          {items.map((item, i) => {
+            const p = placeOf(item, i);
+            if (!p) return null;
+            return (
+              <div
+                key={item.title}
+                className={cell}
+                style={{ ...ruled, gridColumn: `${p.c} / span ${p.w}`, gridRow: `${p.r} / span ${p.h}` }}
+              >
+                <Specimen item={item} n={(p.r - 1) * COLS + p.c} span={p.w} />
+              </div>
+            );
+          })}
+          {note ? (
+            <div
+              data-canvas-start
+              className={`${cell} flex items-center px-[8%]`}
+              style={{ ...ruled, gridColumn: `${NOTE.c} / span ${NOTE.w}`, gridRow: `${NOTE.r} / span ${NOTE.h}` }}
+            >
+              <Num n={(NOTE.r - 1) * COLS + NOTE.c} />
+              {note}
+            </div>
+          ) : null}
+          {empties.map((k) => (
+            <div
+              key={k}
+              className={cell}
+              style={{ ...ruled, gridColumn: (k % COLS) + 1, gridRow: Math.floor(k / COLS) + 1 }}
+            >
+              <Num n={k + 1} />
+              {k in VASES && (
+                <div className="absolute inset-[14%_12%_6%] flex flex-col items-center justify-end">
+                  <div className="flex min-h-0 w-full flex-1 items-end justify-center">
+                    <Vase n={VASES[k]} />
+                  </div>
+                  {/* Tagged like the pieces: what it is, then which one. */}
+                  <div className="mt-3 shrink-0 text-center">
+                    <p className="type-caption m-0 leading-tight text-ink-muted">Clay vase</p>
+                    <p className="type-caption m-0 mt-0.5 leading-tight text-ink">{VASE_NAMES[VASES[k] % VASE_NAMES.length]}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </DragCanvas>
+    </>
   );
 }

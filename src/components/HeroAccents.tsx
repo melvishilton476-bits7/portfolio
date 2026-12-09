@@ -27,11 +27,6 @@ import HatchCell from "./HatchCell";
 import LoopPuzzle from "./LoopPuzzle";
 
 const PURPLE = "#8581ff";
-// The trailing tint for sweep bars — lighter than PURPLE so the animated
-// clip edge (always rendered at the PURPLE end) reads as the "moving,
-// current-colour" side and the fixed opposite end reads as fading behind it.
-const PURPLE_LIGHT = "#c8c6ff";
-const SWEEP_GRADIENT = `linear-gradient(to right, ${PURPLE_LIGHT}, ${PURPLE})`;
 const AMBER = "#ffae00";
 const BRACKET = "#b6b6b6";
 const DIVIDER = "rgba(23, 23, 23, 0.08)";
@@ -154,12 +149,12 @@ export default function HeroAccents() {
             one: right edge eases in to the left edge and back, then the left
             edge eases in to the right edge and back (heavy ease-in-out, pure
             clip-path). */}
-        <span className="absolute accent-bar-sweep" style={{ left: 137, top: 266, width: 81, height: 13, background: SWEEP_GRADIENT, ["--enter" as string]: "0.6s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
+        <span className="absolute accent-bar-sweep mosaic-fill" style={{ left: 137, top: 266, width: 81, height: 13, ["--enter" as string]: "0.6s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
         {/* The square hangs off the bar's bottom-right corner (218, 279): its
             top-LEFT corner touches that point and it steps down-right, so the
             two meet at a single diagonal point (mirroring the right-side pair)
             rather than sharing an edge. */}
-        <span className="absolute accent-flicker-a" style={{ left: 218, top: 279, width: 16, height: 14, background: PURPLE, ["--enter" as string]: "0.8s" } as CSSProperties} />
+        <span className="absolute accent-flicker-a mosaic-fill" style={{ left: 218, top: 279, width: 16, height: 14, ["--enter" as string]: "0.8s" } as CSSProperties} />
         {/* bottom edge (+ its amber tick) snapped to top rule (365) */}
         <span className="absolute accent-enter" style={{ left: 132, top: 337, width: 37, height: 28, border: `1px solid ${PURPLE}`, ["--enter" as string]: "0.7s" } as CSSProperties} />
         <span className="absolute accent-flicker-b" style={{ left: 138, top: 344, width: 26, height: 14, background: AMBER, ["--enter" as string]: "1s" } as CSSProperties} />
@@ -193,7 +188,7 @@ export default function HeroAccents() {
             right edge and back out — a heavy ease-in-out close/open on each side.
             Sized to its exact resting box; the motion is pure clip-path so layout
             never reflows (see accent-bar-sweep). */}
-        <span className="absolute accent-bar-sweep" style={{ left: 1201, top: 505, width: 47, height: 9, background: SWEEP_GRADIENT, ["--enter" as string]: "1.7s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
+        <span className="absolute accent-bar-sweep mosaic-fill" style={{ left: 1201, top: 505, width: 47, height: 9, ["--enter" as string]: "1.7s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
 
         {/* The external-link leader that drops onto the ENGINEER box now lives
             inside Hero.tsx (hero-engineer-leader) so it tracks the live word. */}

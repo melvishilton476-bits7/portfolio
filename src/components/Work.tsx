@@ -3,11 +3,11 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import FeaturedProject from "./FeaturedProject";
-import Ticket from "./Ticket";
+import SplitCard from "./SplitCard";
 import ProjectPanel, { type Project } from "./ProjectPanel";
 import SlideHands from "./SlideHands";
 import Asterisk from "./Asterisk";
+import DotCluster, { PAIR_V, PAIR_D, TRIO, type Cluster } from "./DotCluster";
 import HatchCell from "./HatchCell";
 import { stepDuration } from "@/lib/step-motion";
 
@@ -38,6 +38,7 @@ import { stepDuration } from "@/lib/step-motion";
  */
 function FloatAsterisk({
   color,
+  cluster,
   className,
   baseRotate = 0,
   swing = 40,
@@ -46,7 +47,9 @@ function FloatAsterisk({
   delay = 0,
   step,
 }: {
-  color: string;
+  color?: string;
+  /** Draw a painted dot cluster instead of the asterisk. */
+  cluster?: Cluster;
   className: string;
   baseRotate?: number;
   swing?: number;
@@ -73,7 +76,11 @@ function FloatAsterisk({
         rotate: { duration: 0.8, ease: [0.83, 0, 0.17, 1] },
       }}
     >
-      <Asterisk color={color} outline boilId={boilId} className="h-auto w-full" />
+      {cluster ? (
+        <DotCluster cluster={cluster} boilId={boilId} className="h-auto w-full" />
+      ) : (
+        <Asterisk color={color} outline boilId={boilId} className="h-auto w-full" />
+      )}
     </motion.div>
   );
 }
@@ -84,7 +91,7 @@ const PROJECTS: Project[] = [
     meta: "TEAM,2026",
     color: "#171717",
     quote:
-      "A canvas could show what a form never could. Keeping the form next to it is the reason traders actually learned it.",
+      "Visual strategy builder for Zenxo's options traders",
     tags: ["Product", "Interaction"],
     href: "/work/zenxo-strategy-builder",
     // The case study's own opener, flattened: CaseHero stacks hero-ground and
@@ -105,7 +112,7 @@ const PROJECTS: Project[] = [
     meta: "TEAM,2025",
     color: "#171717",
     quote:
-      "News doesn’t break in a CMS. It breaks in the field. Strota gives a story one home before it gets there.",
+      "A newsroom app for reporters filing from the field",
     tags: ["Product", "Mobile UI"],
     href: "/work/strota",
     // The case study's own opener, the hero photo cropped to the card's 16:9.
@@ -117,8 +124,8 @@ const PROJECTS: Project[] = [
     meta: "TEAM,2025",
     color: "#171717",
     quote:
-      "Students could already name bullying. The two days were built around feeling how much it hurts, and having a response ready.",
-    tags: ["Workshop", "Experience"],
+      "Human-centred UX research with school students, designed into a two-day anti-bullying experience",
+    tags: ["UX Research", "Human-Centred Design"],
     href: "/work/draw-the-line",
     // The case study's own opener, corridor and lockup composited.
     thumb: "/case/draw-the-line/card.webp",
@@ -130,7 +137,7 @@ const PROJECTS: Project[] = [
     meta: "SOLO,2025",
     color: "#171717",
     quote:
-      "A conceptual rebrand of Titan, India’s iconic eyewear brand, reimagined for the athletic market.",
+      "Concept rebrand of Titan Eyewear for athletes",
     tags: ["Branding", "UI/UX"],
     href: "/work/titan-rebrand",
     // The case study's own opener: hero-bg cropped to 16:9 with the lockup
@@ -170,7 +177,7 @@ function SightsBand() {
       {/* periwinkle "blue band", upper-left — it sweeps (right edge eases in to
           the left and back, then the left edge in to the right and back), same
           heavy ease-in-out clip-path loop as the hero bars. */}
-      <span className="accent-bar-sweep absolute" style={{ left: "calc(50% - 543px)", top: "calc(50% - 45px)", width: 81, height: 13, background: "linear-gradient(to right, #c8c6ff, #8581ff)", ["--enter" as string]: "0.6s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
+      <span className="accent-bar-sweep mosaic-fill absolute" style={{ left: "calc(50% - 543px)", top: "calc(50% - 45px)", width: 81, height: 13, ["--enter" as string]: "0.6s", ["--loop-dur" as string]: "4.5s" } as CSSProperties} />
       {/* amber box with an overlapping periwinkle outline, lower-right — each
           flickers-and-settles on its own sparse loop (like the hero scatter). */}
       <span className="accent-flicker-b absolute" style={{ left: "calc(50% + 500px)", top: "calc(50% + 33px)", width: 37, height: 24, background: "#ffae00", ["--enter" as string]: "0.8s" } as CSSProperties} />
@@ -193,7 +200,7 @@ function Heading() {
           SIGHTS to <span className="font-mono">SEE</span>
         </span>
       </h2>
-      <div className="mt-8">
+      <div className="mt-12">
         <div className="relative inline-block">
           {/* Crop-mark frame hugging the subtitle: a small thin light-grey
               L-bracket at each corner with a darker registration dot nestled
@@ -226,17 +233,7 @@ function StaticWork() {
       <Heading />
       <div className="mt-16 flex flex-col gap-20">
         {PROJECTS.map((project, i) => (
-          <div key={i} className="flex flex-col items-center gap-8">
-            <FeaturedProject
-              title={project.title}
-              quote={project.quote}
-              href={project.href}
-              thumb={project.thumb}
-              thumbAlt={project.thumbAlt}
-              flat
-            />
-            <Ticket {...project} />
-          </div>
+          <SplitCard key={i} project={project} flat />
         ))}
       </div>
     </>
@@ -313,7 +310,16 @@ function Carousel() {
       e.preventDefault();
       if (lockedRef.current) return;
 
-      wheelRef.current += e.deltaX;
+      // A change of direction starts the bank afresh. Without this, travel
+      // past either end (where goTo is a no-op and nothing resets the bank)
+      // piled up — scroll right at the last card for a while and the bank
+      // held thousands of px, so scrolling left had to burn all of it off
+      // before the strip would move back.
+      if (Math.sign(e.deltaX) !== Math.sign(wheelRef.current)) wheelRef.current = 0;
+      wheelRef.current = Math.max(
+        -WHEEL_PER_STEP * 2,
+        Math.min(WHEEL_PER_STEP * 2, wheelRef.current + e.deltaX),
+      );
       if (wheelRef.current > WHEEL_PER_STEP) goTo(stepRef.current + 1);
       else if (wheelRef.current < -WHEEL_PER_STEP) goTo(stepRef.current - 1);
     };
@@ -321,7 +327,25 @@ function Carousel() {
     // Not React's onWheel: React attaches wheel listeners passively at the
     // root, and a passive listener cannot preventDefault.
     el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
+
+    // preventDefault alone leaks: the browser decides "back-swipe" from the
+    // first few events of a trackpad gesture, and those are often tiny or
+    // diagonal, so they fail the sideways test above and slip through. While
+    // the pointer is over the strip, turn off history-swipe at the root
+    // (overscroll-behavior-x on <html> is what the browser reads for it).
+    // Only while hovering, so back-swipe still works everywhere else.
+    const root = document.documentElement;
+    const claim = () => (root.style.overscrollBehaviorX = "none");
+    const release = () => (root.style.overscrollBehaviorX = "");
+    el.addEventListener("pointerenter", claim);
+    el.addEventListener("pointerleave", release);
+
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      el.removeEventListener("pointerenter", claim);
+      el.removeEventListener("pointerleave", release);
+      release();
+    };
   }, [goTo]);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -363,7 +387,7 @@ function Carousel() {
               not the 5px mark inside it — the pitch is unchanged because the
               button is exactly the old square plus the old gap. */}
           <div
-            className="mt-8 flex h-[22px] items-center justify-center"
+            className="mt-14 flex h-[22px] items-center justify-center"
             role="group"
             aria-label="Choose a project"
           >
@@ -425,10 +449,10 @@ function Carousel() {
               slide, so the card paints over the sliver that dips behind it)
               with just a peek poking out past the corner. */}
           <FloatAsterisk
-            color="var(--color-splat-red)"
-            className="top-[calc(50%-245px)] left-[calc(50%-240px)] w-[44px] opacity-80 blur-[3px]"
-            baseRotate={-8}
-            swing={100}
+            cluster={PAIR_V}
+            className="top-[calc(50%-160px)] left-[calc(50%-421px)] w-[20px] opacity-80 blur-[3px]"
+            baseRotate={-6}
+            swing={12}
             drift={11}
             duration={6.5}
             step={step}
@@ -438,10 +462,10 @@ function Carousel() {
               paints over its inner edge — it reads as tucked slightly behind
               the card, overhanging only into the right gutter. */}
           <FloatAsterisk
-            color="var(--color-splat-red)"
-            className="top-[calc(50%-178px)] left-[calc(50%+246px)] w-[64px]"
-            baseRotate={6}
-            swing={-108}
+            cluster={PAIR_D}
+            className="top-[calc(50%-176px)] left-[calc(50%+428px)] w-[48px]"
+            baseRotate={0}
+            swing={-10}
             drift={15}
             duration={5.5}
             step={step}
@@ -480,10 +504,10 @@ function Carousel() {
           {/* Foreground asterisk: sharp, above the glass edges, tucked into
               the card's bottom-left corner. Stationary — cards slide past it. */}
           <FloatAsterisk
-            color="var(--color-splat-purple)"
-            className="top-[calc(50%+41px)] left-[calc(50%-222px)] z-30 w-[92px] opacity-80 blur-[3px]"
-            baseRotate={-16}
-            swing={96}
+            cluster={TRIO}
+            className="top-[calc(50%+150px)] left-[calc(50%-418px)] z-30 w-[44px] opacity-80 blur-[3px]"
+            baseRotate={0}
+            swing={10}
             drift={13}
             duration={6}
             delay={1}
@@ -510,7 +534,7 @@ export default function Work() {
       // — once for the static small-screen layout, once for the pinned carousel
       // — so pointing at a heading id would mean a duplicate id in the document.
       aria-label="Sights to See"
-      className="relative z-10 rounded-t-slab bg-background py-24 shadow-[0_-18px_60px_-20px_rgba(0,0,0,0.10),0_-2px_10px_-6px_rgba(0,0,0,0.05)] sm:py-32"
+      className="relative z-10 border-t border-black/[0.08] bg-background py-24 sm:py-32"
     >
       <SlideHands />
       <div className={`page-container ${reduce ? "" : "lg:hidden"}`}>

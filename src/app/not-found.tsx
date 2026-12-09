@@ -20,7 +20,7 @@ export default function NotFound() {
         <p className="type-note mt-4 text-ink-muted">The page may have moved, or the link was mistyped.</p>
         <Link
           href="/"
-          className="type-caption mt-8 inline-flex h-11 items-center bg-btn-dark px-6 font-medium text-white transition-colors hover:bg-ink"
+          className="btn-solid type-caption mt-8 font-medium"
         >
           Back to the home page
         </Link>

@@ -12,7 +12,7 @@ import { useEffect, useRef } from "react";
  *
  * Reduced motion: the poster stays; the clip is never fetched.
  */
-export default function LazyVideo({ src, poster, label, className = "" }: { src: string; poster?: string; label: string; className?: string }) {
+export default function LazyVideo({ src, poster, label, className = "", start, end }: { src: string; poster?: string; label: string; className?: string; start?: number; end?: number }) {
   const ref = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -20,6 +20,14 @@ export default function LazyVideo({ src, poster, label, className = "" }: { src:
     if (!v) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let loaded = false;
+    // Optional play window: skip a slow lead-in and loop before a static tail.
+    const from = start ?? 0;
+    const onMeta = () => { if (from) v.currentTime = from; };
+    const onTime = () => { if ((end && v.currentTime >= end) || v.currentTime < from - 0.05) v.currentTime = from; };
+    const onEnded = () => { v.currentTime = from; v.play().catch(() => {}); };
+    v.addEventListener("loadedmetadata", onMeta);
+    v.addEventListener("timeupdate", onTime);
+    v.addEventListener("ended", onEnded);
     const io = new IntersectionObserver(
       ([e]) => {
         if (e.isIntersecting) {
@@ -35,8 +43,13 @@ export default function LazyVideo({ src, poster, label, className = "" }: { src:
       { rootMargin: "100% 0px" },
     );
     io.observe(v);
-    return () => io.disconnect();
-  }, [src]);
+    return () => {
+      io.disconnect();
+      v.removeEventListener("loadedmetadata", onMeta);
+      v.removeEventListener("timeupdate", onTime);
+      v.removeEventListener("ended", onEnded);
+    };
+  }, [src, start, end]);
 
   return (
     <video
@@ -44,7 +57,7 @@ export default function LazyVideo({ src, poster, label, className = "" }: { src:
       className={className}
       poster={poster}
       muted
-      loop
+      loop={!start && !end}
       playsInline
       preload="none"
       aria-label={label}

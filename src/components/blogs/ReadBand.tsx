@@ -5,7 +5,6 @@ import { POSTS } from "./posts";
 import { COL_START } from "./grid";
 import { external } from "./external";
 
-const BUTTON = "#454343";
 
 /**
  * The strip under the cards: one full-width "Read this" plate per article, in
@@ -22,14 +21,12 @@ const BUTTON = "#454343";
  * that the heading wraps, the cards stack, and there are no gaps left to fill.
  */
 export function Plate({ label, href }: { label: string; href?: string }) {
-  const cls =
-    "type-caption flex h-[45px] items-center justify-center font-medium text-white";
+  const cls = "btn-bracket type-caption flex h-[45px] w-full font-medium";
   return href ? (
     <Link
       href={href}
       {...external(href)}
-      className={`${cls} transition-opacity hover:opacity-85`}
-      style={{ backgroundColor: BUTTON }}
+      className={cls}
     >
       {label}
     </Link>
@@ -37,7 +34,7 @@ export function Plate({ label, href }: { label: string; href?: string }) {
     /* No article link yet. A plate that looks like a button and goes nowhere is
        worse than one that does not offer itself, so this stays a plain box
        until posts.ts carries a href. */
-    <div className={cls} style={{ backgroundColor: BUTTON }}>
+    <div className={cls}>
       {label}
     </div>
   );

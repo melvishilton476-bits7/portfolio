@@ -60,22 +60,22 @@ function FooterLink({ name, href }: { name: string; href: string }) {
       className="font-display group relative inline-flex min-w-[80px] items-center gap-2 px-[9px] py-[3px] text-[1rem] font-normal leading-[20px] tracking-[-0.08em] text-ink transition-colors hover:text-accent-strong"
     >
       {/* TL — dot nested inside the crook (down-right of the corner). */}
-      <span aria-hidden className={`${W} -left-1 -top-1 group-hover:translate-x-[5px] group-hover:translate-y-[5px]`}>
+      <span aria-hidden className={`${W} -left-1 -top-1 group-hover:translate-x-[2px] group-hover:translate-y-[2px]`}>
         <span className={`${B} border-l border-t`} />
         <span className={`${D} left-[3px] top-[3px]`} />
       </span>
       {/* TR */}
-      <span aria-hidden className={`${W} -right-1 -top-1 group-hover:-translate-x-[5px] group-hover:translate-y-[5px]`}>
+      <span aria-hidden className={`${W} -right-1 -top-1 group-hover:-translate-x-[2px] group-hover:translate-y-[2px]`}>
         <span className={`${B} border-r border-t`} />
         <span className={`${D} right-[3px] top-[3px]`} />
       </span>
       {/* BL */}
-      <span aria-hidden className={`${W} -bottom-1 -left-1 group-hover:translate-x-[5px] group-hover:-translate-y-[5px]`}>
+      <span aria-hidden className={`${W} -bottom-1 -left-1 group-hover:translate-x-[2px] group-hover:-translate-y-[2px]`}>
         <span className={`${B} border-b border-l`} />
         <span className={`${D} bottom-[3px] left-[3px]`} />
       </span>
       {/* BR */}
-      <span aria-hidden className={`${W} -bottom-1 -right-1 group-hover:-translate-x-[5px] group-hover:-translate-y-[5px]`}>
+      <span aria-hidden className={`${W} -bottom-1 -right-1 group-hover:-translate-x-[2px] group-hover:-translate-y-[2px]`}>
         <span className={`${B} border-b border-r`} />
         <span className={`${D} bottom-[3px] right-[3px]`} />
       </span>

@@ -1,9 +1,13 @@
-import Image from "next/image";
 import HeroStickyFit from "./HeroStickyFit";
+import HeroHead from "./HeroHead";
+import HeroHalo from "./HeroHalo";
 import SelectedName from "./SelectedName";
 import StackRow from "./StackRow";
 import HeroAccents from "./HeroAccents";
 import EngineerDecode from "./EngineerDecode";
+import { Geist } from "next/font/google";
+
+const geist = Geist({ subsets: ["latin"] });
 
 /**
  * Hero — headline, lead, tech-stack row, and the "Take a tour" CTA.
@@ -32,24 +36,30 @@ export default function Hero() {
       <HeroStickyFit targetId="top" />
 
       <div className="mx-auto flex max-w-[720px] -translate-y-[30px] flex-col items-center text-center">
-        {/* Central hero animation */}
-        <Image
-          src="/hero-animation.gif"
-          alt=""
-          width={1024}
-          height={576}
-          unoptimized
-          priority
-          className="mb-8 h-auto w-[clamp(220px,40vw,360px)] scale-75"
-        />
+        {/* The central hero animation (public/hero-animation.gif, the figure
+            in the office chair) is out for now; the file stays, so it can come
+            back as an <Image> here. This empty box holds its exact footprint
+            (same width clamp, same 1024:576 shape, same margin), because the
+            hero's dashed rules and hatch cells are placed to frame the
+            headline where it sat with the animation above it. */}
+        <div className="relative mb-8 aspect-[1024/576] w-[clamp(220px,40vw,360px)]">
+          {/* The head that turns to the cursor. The ring (HeroRing.tsx) and
+              the cartoon portrait (BoilFace.tsx) are parked, not deleted. */}
+          {/* Sun parked while the halo is tried (same palette, they merged):
+              <HeroSun className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[62%] -translate-x-1/2 -translate-y-1/2" /> */}
+          <HeroHead className="pointer-events-none absolute left-1/2 top-1/2 z-[1] aspect-[705/930] h-[32%] -translate-x-1/2 -translate-y-1/2" />
+          {/* The halo: the ring's band made level and thin, in the sun's
+              indigo, with code running round it. Back half behind the head,
+              front half across it; placed with left/top calc, not translate,
+              so the head (z-[1]) can sit between its two layers. Square:
+              56% of the box's height is 31.5% of its 1024:576 width. */}
+          <HeroHalo className="pointer-events-none absolute left-[calc(50%-15.75%)] top-[calc(50%-28%-36px)] h-[56%] w-[31.5%]" />
+        </div>
 
         {/* Greeting — matches the lead's size (same type-lead token) rather
             than a smaller eyebrow; keeps its own darker ink colour and weight
             since it still reads first, just no longer at a different scale. */}
-        <p
-          className="type-lead mb-2"
-          style={{ fontWeight: 300, color: "var(--color-ink-hero)" }}
-        >
+        <p className={`${geist.className} mb-3 text-lead font-normal leading-[1.4] tracking-[-0.015em] text-ink`}>
           Hello, I am Melvis,
         </p>
 
@@ -85,8 +95,7 @@ export default function Hero() {
 
         {/* Lead */}
         <p
-          className="type-lead mt-6 max-w-[494px] text-balance"
-          style={{ letterSpacing: "-0.02em", fontWeight: 300 }}
+          className={`${geist.className} mt-6 max-w-[494px] text-balance text-lead font-normal leading-[1.45] tracking-[-0.015em] text-[rgba(50,64,79,0.6)]`}
         >
           I help build and simplify systems that
           <br />
@@ -99,36 +108,12 @@ export default function Hero() {
           <StackRow />
         </div>
 
-        {/* CTA — crop-mark brackets sit just outside and slide in on hover */}
-        <div className="group relative mt-11 inline-block transition-transform duration-300 ease-out hover:-translate-y-0.5">
-          {/* Crop-mark corners: a light-grey L-bracket with a black registration
-              dot nestled in the crook — the same blueprint mark used around the
-              "Sights to See" subtitle. Each corner is one group so the bracket
-              and its dot slide inward together on hover, from 14px outside at
-              rest toward the button. */}
-          {/* TL */}
-          <span aria-hidden className="pointer-events-none absolute -left-[14px] -top-[14px] transition-transform duration-300 ease-out group-hover:translate-x-[4px] group-hover:translate-y-[4px]">
-            <span className="block h-4 w-4 border-l border-t border-[#cfcfcf]" />
-            <span className="absolute left-0 top-0 size-[3.5px] translate-x-[4px] translate-y-[4px] rounded-full bg-[#171717]" />
-          </span>
-          {/* TR */}
-          <span aria-hidden className="pointer-events-none absolute -right-[14px] -top-[14px] transition-transform duration-300 ease-out group-hover:-translate-x-[4px] group-hover:translate-y-[4px]">
-            <span className="block h-4 w-4 border-r border-t border-[#cfcfcf]" />
-            <span className="absolute right-0 top-0 size-[3.5px] -translate-x-[4px] translate-y-[4px] rounded-full bg-[#171717]" />
-          </span>
-          {/* BL */}
-          <span aria-hidden className="pointer-events-none absolute -bottom-[14px] -left-[14px] transition-transform duration-300 ease-out group-hover:translate-x-[4px] group-hover:-translate-y-[4px]">
-            <span className="block h-4 w-4 border-b border-l border-[#cfcfcf]" />
-            <span className="absolute bottom-0 left-0 size-[3.5px] translate-x-[4px] -translate-y-[4px] rounded-full bg-[#171717]" />
-          </span>
-          {/* BR */}
-          <span aria-hidden className="pointer-events-none absolute -bottom-[14px] -right-[14px] transition-transform duration-300 ease-out group-hover:-translate-x-[4px] group-hover:-translate-y-[4px]">
-            <span className="block h-4 w-4 border-b border-r border-[#cfcfcf]" />
-            <span className="absolute bottom-0 right-0 size-[3.5px] -translate-x-[4px] -translate-y-[4px] rounded-full bg-[#171717]" />
-          </span>
+        {/* CTA — the site's solid button, on its own (no outer crop marks:
+            those belong to the bracketed style). */}
+        <div className="relative mt-11 inline-block">
           <a
             href="#work"
-            className="inline-flex items-center gap-2 bg-btn-dark px-5 py-2.5 text-white"
+            className="btn-solid"
           >
             <span className="type-label font-medium" style={{ fontSize: "0.9375rem" }}>
               Take a tour
