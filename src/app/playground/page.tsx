@@ -132,7 +132,7 @@ const SHOWCASE: ShowItem[] = [
     bare: true,
     ratio: 1,
     // Its own cell, so it never takes a slot meant for the pieces above.
-    place: { c: 5, r: 2, w: 1, h: 1 },
+    place: { c: 11, r: 2, w: 1, h: 1 },
   },
 ];
 

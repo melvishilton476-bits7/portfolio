@@ -186,14 +186,14 @@ const RULE = "rgba(110, 140, 165, 0.22)";
 const PLACE: { c: number; r: number; w: number; h: number }[] = [
   { c: 3, r: 1, w: 2, h: 2 }, // the reel, the big specimen
   { c: 1, r: 2, w: 2, h: 1 },
-  { c: 6, r: 2, w: 2, h: 1 },
-  { c: 9, r: 1, w: 2, h: 1 },
-  { c: 13, r: 1, w: 1, h: 1 }, // the Zenxo mascot, one cell
-  { c: 9, r: 2, w: 2, h: 1 }, // ebb, where the mascot was
+  { c: 5, r: 2, w: 2, h: 1 },
+  { c: 7, r: 1, w: 2, h: 1 },
+  { c: 11, r: 1, w: 1, h: 1 }, // the Zenxo mascot, above the Pokéball
+  { c: 7, r: 2, w: 2, h: 1 }, // ebb
   { c: 1, r: 1, w: 2, h: 1 }, // Atmanirbhar Bharat, top-left
-  { c: 11, r: 1, w: 2, h: 2 }, // Strota's components, big like the reel
+  { c: 9, r: 1, w: 2, h: 2 }, // Strota's components, big like the reel
 ];
-const COLS = 13;
+const COLS = 11;
 /** The progressive blur: [blur px, where its fade starts as % of height]. */
 const BLUR_STEPS: [number, number][] = [[1, 0], [3, 15], [6, 35], [12, 55]];
 const ROWS = 2;
@@ -272,7 +272,7 @@ const ruled = { borderColor: RULE };
 
 /** Where the intro line sits on the strip: a 2 × 1 block of its own, like
  *  the headline on a specimen sheet. */
-const NOTE = { c: 6, r: 1, w: 2, h: 1 };
+const NOTE = { c: 5, r: 1, w: 2, h: 1 };
 
 export function SpecimenGrid({ items, note }: { items: readonly ShowItem[]; note?: ReactNode }) {
   const taken = new Set<number>();
