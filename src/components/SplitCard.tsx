@@ -202,6 +202,10 @@ function Art({ thumb, alt, pos, title }: { thumb?: string; alt: string; pos?: st
       alt={alt}
       fill
       sizes="(min-width: 768px) 520px, 92vw"
+      // Eager: in the carousel the other cards wait off to the side, so lazy
+      // loading only fetched a card's picture once it slid in, leaving it
+      // blank for a moment. There are only a handful; fetch them up front.
+      loading="eager"
       className="object-cover"
       style={{ objectPosition: pos }}
     />
