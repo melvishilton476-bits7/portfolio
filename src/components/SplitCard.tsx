@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import FadeImage from "./FadeImage";
 import Placeholder from "./Placeholder";
 import CursorFollower from "./CursorFollower";
 import type { Project } from "./ProjectPanel";
@@ -14,7 +14,7 @@ const CURSOR_LABEL = "Go ahead click, Don’t be shy";
     corners on the seam side, so together they read as one round punch
     through the card, top and bottom (side by side) or left and right
     (stacked on phones). */
-const NOTCH = 10;
+const NOTCH = 0; // notches dropped; kept at 0 so the seam code stays in one place
 
 /** The black frame round the image. */
 const FRAME = 0;
@@ -59,6 +59,7 @@ export default function SplitCard({
   const { title, meta, tags, quote, href = "#", thumb, thumbAlt, thumbPosition } = project;
   const cardRef = useRef<HTMLDivElement>(null);
 
+
   return (
     <div
       ref={cardRef}
@@ -68,7 +69,7 @@ export default function SplitCard({
       // picks up a faint rim of it.
       className="relative mx-auto w-full max-w-[840px] [filter:drop-shadow(0_6px_12px_rgba(0,0,0,0.18))]"
     >
-      <article className="split-notch relative grid overflow-hidden md:min-h-[340px] md:grid-cols-[1.6fr_1fr]">
+      <article className="relative grid overflow-hidden md:min-h-[340px] md:grid-cols-[1.6fr_1fr]">
         {/* Image half */}
         <div className="relative">
           {/* Phones: notches at the bottom corners. */}
@@ -76,7 +77,7 @@ export default function SplitCard({
             href={href}
             tabIndex={-1}
             aria-hidden
-            data-cursor="View case study"
+           
             className="relative block bg-ink md:hidden"
             style={notches("0 100%", "100% 100%")}
           >
@@ -89,12 +90,12 @@ export default function SplitCard({
               <Hairline at={["0 100%", "100% 100%"]} />
             </div>
           </a>
-          {/* md+: fills its two-thirds; the notches are one mask on the whole card (.split-notch). */}
+          {/* md+: fills its two-thirds. */}
           <a
             href={href}
             tabIndex={-1}
             aria-hidden
-            data-cursor="View case study"
+           
             className="absolute inset-0 hidden bg-ink md:block"
           >
             <div aria-hidden className="card-grain" />
@@ -113,7 +114,7 @@ export default function SplitCard({
           <div aria-hidden className="absolute inset-0 bg-ink md:hidden" style={notches("0 0", "100% 0")}>
             <div className="card-grain" />
           </div>
-          <div aria-hidden className="absolute inset-0 hidden bg-ink md:block">
+          <div aria-hidden className="absolute inset-0 hidden overflow-hidden bg-ink md:block">
             <div className="card-grain" />
           </div>
 
@@ -156,7 +157,7 @@ export default function SplitCard({
               <div className="h-px bg-white/10" />
               {/* The site's bracket button, flipped for the dark panel
                   (btn-invert), stretched across the column. */}
-              <a href={href} data-cursor="View case study" className="btn-bracket btn-invert group mt-4 w-full">
+              <a href={href} className="btn-bracket btn-invert group mt-4 w-full">
                 <span className="type-label font-medium" style={{ fontSize: "0.9375rem" }}>
                   View Project
                 </span>
@@ -196,7 +197,7 @@ function Art({ thumb, alt, pos, title }: { thumb?: string; alt: string; pos?: st
     return <Placeholder label={title} ratio={493 / 256} variant="dark" className="h-full border-0" />;
   }
   return (
-    <Image
+    <FadeImage
       src={thumb}
       alt={alt}
       fill

@@ -52,8 +52,11 @@ const DOTS = [
 export default function ZenxoOrbit({
   className = "",
   stall = false,
+  still = false,
 }: {
   className?: string;
+  /** No motion at all: the dots hold their captured spots. */
+  still?: boolean;
   /** Run, then stop dead, then run again — "if nothing is happening, nothing
    *  moves", shown rather than asserted. */
   stall?: boolean;
@@ -192,7 +195,7 @@ export default function ZenxoOrbit({
         {DOTS.map((d, i) => (
           <g
             key={i}
-            className={`zo-dot${stall ? " zo-dot--stall" : ""}`}
+            className={still ? undefined : `zo-dot${stall ? " zo-dot--stall" : ""}`}
             style={{
               transformOrigin: `${C.x}px ${C.y}px`,
               animationDuration: `${stall ? d.dur * 1.6 : d.dur}s`,

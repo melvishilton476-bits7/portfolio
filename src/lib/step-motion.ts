@@ -15,32 +15,13 @@ export const EASE = [0.65, 0, 0.35, 1] as const;
     neighbour's blur/scale resolves in step with its glide, not ahead of it. */
 export const traverse: Transition = { duration: 1.0, ease: EASE };
 
-/**
- * The easing for the keyframed `x` a step plays once it has a travel direction:
- * a short wind-back (anticipation), the sweep across, then an overshoot that
- * settles into place (follow-through). Three segments, one easing each. The
- * total stays under stepDuration() so the scroll lock still covers the whole
- * gesture and a fast scroll can't fire the next step mid-bounce.
- */
-/** How long one card's own glide takes, wind-back through settle. */
-export const ARRIVE_DURATION = 1.3;
+/** How long one card's own slide takes. */
+export const ARRIVE_DURATION = 0.9;
 
-export const arrive: Transition = {
-  duration: ARRIVE_DURATION,
-  times: [0, 0.12, 0.54, 1],
-  ease: [
-    [0.37, 0, 0.63, 1], // wind-back: easeInOutSine — a soft, unhurried recoil, no snap
-    [0.37, 0, 0.63, 1], // sweep: easeInOutSine — gentle accelerate/carry across to the overshoot, leaving the deceleration to the settle
-    [0.16, 1, 0.3, 1], //  settle: easeOutExpo — the long-tailed glide home. Given ~46% of the (now longer) timeline so the deceleration is drawn out and gentle, never abrupt.
-  ],
-};
-
-/** Wind-back distance (px) the strip recoils opposite its travel before the
-    sweep, and the overshoot (px) it carries past the landing before settling.
-    Kept modest so the gentle, long-eased glide reads as a soft sway, not a
-    springy snap. */
-export const ANTICIPATION_PX = 12;
-export const OVERSHOOT_PX = 24;
+/** One card's slide when a step has a travel direction: a straight move to
+    its new spot on a single ease-out, no wind-back or overshoot. The stagger
+    (below) is the only extra; it makes the cards follow one another. */
+export const arrive: Transition = { duration: ARRIVE_DURATION, ease: [0.22, 1, 0.36, 1] };
 
 /**
  * The strip is a slack chain, not a rigid plank: the card at the LEADING EDGE
@@ -75,7 +56,7 @@ export const stepDelay = (index: number, count: number, travelSign: number) =>
 
 /**
  * Wall-clock length of one filmstrip step: the whole gesture, from the leading
- * card's wind-back to the trailing card settling. The scroll lock in Work.tsx
+ * card starting to the trailing card landing. The scroll lock in Work.tsx
  * stays shut this long so a fast scroll can't fire the next step mid-slide.
  *
  * Derived from the project count rather than typed in, because the stagger

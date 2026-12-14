@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import Image from "next/image";
+import FadeImage from "./FadeImage";
 import Placeholder from "./Placeholder";
 import HatchCell from "./HatchCell";
 import DashRule from "./DashRule";
@@ -207,7 +207,7 @@ function CardHead({ p }: { p: SideProject }) {
           // at one size whatever shape their source asset is — the same rule the
           // featured card uses.
           <div className="relative w-full overflow-hidden" style={{ aspectRatio: "388 / 216" }}>
-            <Image
+            <FadeImage
               src={p.thumb}
               alt={p.thumbAlt ?? p.title}
               fill

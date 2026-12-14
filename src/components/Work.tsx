@@ -6,7 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import SplitCard from "./SplitCard";
 import ProjectPanel, { type Project } from "./ProjectPanel";
 import Asterisk from "./Asterisk";
-import DotCluster, { PAIR_V, PAIR_D, TRIO, type Cluster } from "./DotCluster";
+import DotCluster, { PAIR_V, TRIO, type Cluster } from "./DotCluster";
 import HatchCell from "./HatchCell";
 import { stepDuration } from "@/lib/step-motion";
 
@@ -457,14 +457,13 @@ function Carousel() {
             step={step}
           />
 
-          {/* Sharp red, but rendered before the slides so the centred card
-              paints over its inner edge — it reads as tucked slightly behind
-              the card, overhanging only into the right gutter. */}
+          {/* Sharp pair, standing straight up beside the card's top-right
+              corner. No turn on a swap (swing 0): it only floats up and down. */}
           <FloatAsterisk
-            cluster={PAIR_D}
-            className="top-[calc(50%-176px)] left-[calc(50%+428px)] w-[48px]"
+            cluster={PAIR_V}
+            className="top-[calc(50%-150px)] left-[calc(50%+440px)] w-[22px]"
             baseRotate={0}
-            swing={-10}
+            swing={0}
             drift={15}
             duration={5.5}
             step={step}

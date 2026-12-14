@@ -1,6 +1,5 @@
 import HeroStickyFit from "./HeroStickyFit";
-import HeroHead from "./HeroHead";
-import HeroHalo from "./HeroHalo";
+import HeroFigure from "./HeroFigure";
 import SelectedName from "./SelectedName";
 import StackRow from "./StackRow";
 import HeroAccents from "./HeroAccents";
@@ -45,13 +44,12 @@ export default function Hero() {
               the cartoon portrait (BoilFace.tsx) are parked, not deleted. */}
           {/* Sun parked while the halo is tried (same palette, they merged):
               <HeroSun className="pointer-events-none absolute left-1/2 top-1/2 aspect-square h-[62%] -translate-x-1/2 -translate-y-1/2" /> */}
-          <HeroHead className="pointer-events-none absolute left-1/2 top-1/2 z-[1] aspect-[705/930] h-[32%] -translate-x-1/2 -translate-y-1/2" />
+          <HeroFigure />
           {/* The halo: the ring's band made level and thin, in the sun's
               indigo, with code running round it. Back half behind the head,
               front half across it; placed with left/top calc, not translate,
               so the head (z-[1]) can sit between its two layers. Square:
               56% of the box's height is 31.5% of its 1024:576 width. */}
-          <HeroHalo className="pointer-events-none absolute left-[calc(50%-15.75%)] top-[calc(50%-28%-36px)] h-[56%] w-[31.5%]" />
         </div>
 
         {/* Greeting — matches the lead's size (same type-intro token) rather

@@ -95,7 +95,11 @@ export default function CaseHero({
   titleMarks = false,
   scope,
   facts,
+  children,
 }: {
+  /** Anything that belongs with the pitch rather than the story — a link to
+   *  a live prototype, a "last updated" line — set under the facts panel. */
+  children?: React.ReactNode;
   eyebrow: string;
   title: string;
   dek: string;
@@ -189,6 +193,7 @@ export default function CaseHero({
             </ul>
           ) : null}
           {facts?.length ? <Tldr facts={facts} /> : null}
+          {children}
         </div>
       </div>
 

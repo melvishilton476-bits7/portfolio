@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import Image from "next/image";
+import FadeImage from "./FadeImage";
 import Placeholder from "./Placeholder";
 import CursorFollower from "./CursorFollower";
 
@@ -69,7 +69,7 @@ export default function FeaturedProject({
             className="rounded-card relative w-full overflow-hidden"
             style={{ aspectRatio: "493 / 256" }}
           >
-            <Image
+            <FadeImage
               src={thumb}
               alt={thumbAlt ?? title}
               fill

@@ -117,9 +117,9 @@ function LegRow({ n, y, strike }: { n: string; y: number; strike: string }) {
   );
 }
 
-export default function ZenxoPreRunCard() {
+export default function ZenxoPreRunCard({ plate = true, still = false }: { plate?: boolean; still?: boolean } = {}) {
   return (
-    <CardPlate art={S} radius={RADIUS}>
+    <CardPlate art={S} radius={RADIUS} plate={plate}>
       <div
         className="absolute inset-0 overflow-hidden bg-white"
         style={{ borderRadius: `calc(100cqw * ${RADIUS / S.w})`, containerType: "inline-size" }}
@@ -165,7 +165,7 @@ export default function ZenxoPreRunCard() {
           </p>
 
           <div className="absolute" style={{ ...at(-163.5, -210), width: ORBIT, height: ORBIT }}>
-            <ZenxoOrbit className="h-full w-full" stall />
+            <ZenxoOrbit className="h-full w-full" stall still={still} />
           </div>
 
           {/* the fade that lands the rings on the table instead of through it.

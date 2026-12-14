@@ -69,16 +69,19 @@ export function CardPlate({
   art,
   radius,
   children,
+  plate = true,
 }: {
   art: { w: number; h: number };
   radius: number;
   children: React.ReactNode;
+  /** False to drop the white plate, for a figure that sits on its own box. */
+  plate?: boolean;
 }) {
   return (
     // White plate rather than the Placeholder's grey: the cards are cropped
     // flush to their own edges, so anything but the page's own ground would
     // read as a mat around them.
-    <div className="absolute inset-0 bg-background" style={{ padding: `${PAD * 100}%` }}>
+    <div className={`absolute inset-0 ${plate ? "bg-background" : ""}`} style={{ padding: `${PAD * 100}%` }}>
       <div
         className="relative h-full w-full"
         // The shadow's radius has to track the rendered width, and the
@@ -181,6 +184,7 @@ export default function ZenxoCardShot({
   src,
   alt,
   curve = false,
+  plate = true,
 }: {
   /** Which artboard this is, for the shadow's corner radius. */
   which: keyof typeof ART;
@@ -188,10 +192,12 @@ export default function ZenxoCardShot({
   alt: string;
   /** Draw the cumulative curve on rather than shipping it in the export. */
   curve?: boolean;
+  /** False to drop the white plate (see CardPlate). */
+  plate?: boolean;
 }) {
   const art = ART[which];
   return (
-    <CardPlate art={art} radius={CARD_RADIUS}>
+    <CardPlate art={art} radius={CARD_RADIUS} plate={plate}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src={src} alt={alt} className="absolute inset-0 h-full w-full" />
       {curve ? <AfterCurve /> : null}

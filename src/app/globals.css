@@ -4711,8 +4711,59 @@ body {
   background-repeat: no-repeat;
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn-ink) 9%, transparent);
 }
-.btn-bracket:hover {
-  background-color: color-mix(in srgb, var(--btn-ink) 8%, transparent);
+/* Hover, after the details.so row button: the box fills with the ink and
+   the label and corner marks flip to the paper. The colours and the mark inset are
+   registered so the gradient corner marks can animate with the fill. Only
+   real links and buttons do it; a static plate ("In progress") stays put. */
+@property --btn-fill {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+@property --btn-o {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --btn-mk {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #171717;
+}
+:is(a, button).btn-bracket {
+  --btn-fill: color-mix(in srgb, var(--btn-ink) 4%, transparent);
+  --btn-mk: var(--mark);
+  --btn-o: 0px;
+  background:
+    linear-gradient(var(--btn-mk), var(--btn-mk)) top var(--btn-o) left var(--btn-o) / var(--l) var(--t),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) top var(--btn-o) left var(--btn-o) / var(--t) var(--l),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) top var(--btn-o) right var(--btn-o) / var(--l) var(--t),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) top var(--btn-o) right var(--btn-o) / var(--t) var(--l),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) bottom var(--btn-o) left var(--btn-o) / var(--l) var(--t),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) bottom var(--btn-o) left var(--btn-o) / var(--t) var(--l),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) bottom var(--btn-o) right var(--btn-o) / var(--l) var(--t),
+    linear-gradient(var(--btn-mk), var(--btn-mk)) bottom var(--btn-o) right var(--btn-o) / var(--t) var(--l),
+    var(--btn-fill);
+  background-repeat: no-repeat;
+  /* From the reference clip (30fps): the fill eases from pale to full ink in
+     ~9 frames, fast at first then settling, and back the same way. The
+     corner marks cross the mid-grey and vanish into it, then land in the new
+     colour, drawn a few px in from the edge while filled. Same curve and
+     length both ways, so nothing snaps. */
+  transition:
+    --btn-fill 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    --btn-mk 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    --btn-o 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+:is(a, button).btn-bracket:is(:hover, :focus-visible) {
+  --btn-fill: var(--btn-ink);
+  --btn-mk: var(--btn-paper);
+  --btn-o: 3px;
+  color: var(--btn-paper);
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(a, button).btn-bracket { transition: none; }
 }
 /* On a dark panel. */
 .btn-invert {
@@ -4796,4 +4847,53 @@ body {
     animation: none;
     color: inherit;
   }
+}
+
+/* ===== PAGE ENTER + MEDIA FADE ===========================================
+   The load-in: content comes into focus rather than sliding in.
+
+   .page-enter — the page's content fades 0 → 1 while un-blurring 6px → sharp
+   over 300ms on first paint. Pure CSS, so it plays before hydration with no
+   flash of the final state. Fill is `backwards`, not `both`: once it ends the
+   element drops back to having no filter at all. Held at its end state it
+   would keep `blur(0px)` on <main> — any filter on an ancestor keeps a
+   compositing layer alive and turns it into the containing block for
+   position:fixed descendants.
+
+   .media-fade — used by <FadeImage>. Blur only, never opacity: a thumbnail
+   that starts transparent reads as a slot that failed to load. While
+   data-loaded="false" the picture is blurred; when it loads, the attribute
+   flips and it sharpens over 500ms. .media-pulse is the tinted stand-in
+   that breathes underneath until then.
+
+   Reduced motion keeps the page fade but drops every blur and the pulse. */
+@keyframes page-enter {
+  from { opacity: 0; filter: blur(6px); }
+  to   { opacity: 1; filter: blur(0); }
+}
+.page-enter {
+  animation: page-enter 0.3s ease-out backwards;
+}
+
+.media-fade {
+  transition: filter 500ms ease-in-out;
+}
+.media-fade[data-loaded="false"] {
+  filter: blur(6px);
+}
+
+@keyframes media-pulse {
+  50% { opacity: 0.5; }
+}
+.media-pulse {
+  animation: media-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @keyframes page-enter {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .media-fade[data-loaded="false"] { filter: none; }
+  .media-pulse { animation: none; }
 }

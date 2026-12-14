@@ -15,8 +15,18 @@ import { RandomLetterSwap } from "./ui/random-letter-swap";
 /** The résumé PDF, served from public/. */
 const RESUME = "/MelvisHilton_Resume.pdf";
 
+/** Home is a plain "/", so the address bar never picks up a "#top". Already on
+ *  the home page, the link would go nowhere, so it scrolls back up instead and
+ *  drops any leftover hash (a "#work" from "Back to all work"). */
+function toTopIfHome(e: React.MouseEvent, pathname: string) {
+  if (pathname !== "/") return;
+  e.preventDefault();
+  if (window.location.hash) window.history.replaceState(window.history.state, "", "/");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
 const NAV_ITEMS = [
-  { name: "Home", url: "/#top", icon: Home },
+  { name: "Home", url: "/", icon: Home },
   { name: "About", url: "/about", icon: User },
   { name: "Playground", url: "/playground", icon: Gamepad2 },
   { name: "Blogs", url: "/blogs", icon: PenLine },
@@ -139,7 +149,10 @@ export default function Nav() {
             <Link
               key={item.name}
               href={item.url}
-              onClick={() => setClickedTab(item.name)}
+              onClick={(e) => {
+                setClickedTab(item.name);
+                if (item.url === "/") toTopIfHome(e, pathname);
+              }}
               aria-current={isActive ? "page" : undefined}
               className={cn(
                 "py-2 text-[14px] tracking-[-0.01em] transition-colors",
@@ -206,7 +219,7 @@ export default function Nav() {
 
         {/* Logo emblem — desktop only; mobile keeps the icon bar clean.
             Root-relative so it returns home from a case-study route too. */}
-        <Link href="/#top" aria-label="Home" className="hidden shrink-0 sm:block">
+        <Link href="/" onClick={(e) => toTopIfHome(e, pathname)} aria-label="Home" className="hidden shrink-0 sm:block">
           <Image src="/nav-logo.svg" alt="" width={19} height={17} unoptimized className="h-[17px] w-[19px]" />
         </Link>
 
@@ -218,7 +231,10 @@ export default function Nav() {
             <Link
               key={item.name}
               href={item.url}
-              onClick={() => setClickedTab(item.name)}
+              onClick={(e) => {
+                setClickedTab(item.name);
+                if (item.url === "/") toTopIfHome(e, pathname);
+              }}
               className={cn(
                 "relative cursor-pointer px-1 py-2 font-light uppercase transition-colors",
                 "text-[12px] tracking-[-0.08em]",

@@ -97,9 +97,9 @@ const STEP = 2;
 const HOLD = 2;
 const DUR = STAGES.length * STEP + HOLD;
 
-export default function ZenxoRunningCard() {
+export default function ZenxoRunningCard({ plate = true }: { plate?: boolean } = {}) {
   return (
-    <CardPlate art={S} radius={RADIUS}>
+    <CardPlate art={S} radius={RADIUS} plate={plate}>
       <div
         className="zx-run absolute inset-0 overflow-hidden bg-white"
         style={

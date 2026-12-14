@@ -3,7 +3,7 @@ import Decor from "./Decor";
 import LazyVideo from "./LazyVideo";
 import type { ReactNode } from "react";
 import DragCanvas from "./DragCanvas";
-import Vase from "./Vase";
+import Zoomable from "./Zoomable";
 
 /**
  * The top of /playground: small things worth seeing on their own, not whole
@@ -194,28 +194,24 @@ const PLACE: { c: number; r: number; w: number; h: number }[] = [
   { c: 11, r: 1, w: 2, h: 2 }, // Strota's components, big like the reel
 ];
 const COLS = 13;
-/** Empty cells (row-major index from 0) that hold a clay vase until the next
- *  real piece turns up, and which vase. The rest stay empty on purpose. */
-/** Names for the vase shapes, in the order of SHAPES in Vase.tsx. */
-const VASE_NAMES = ["Amphora", "Round flask", "Tall column", "Bow tie", "Jug", "Squat urn"];
-const VASES: Record<number, number> = { 4: 1, 7: 2, 20: 4, 25: 5 };
+/** The progressive blur: [blur px, where its fade starts as % of height]. */
+const BLUR_STEPS: [number, number][] = [[1, 0], [3, 15], [6, 35], [12, 55]];
 const ROWS = 2;
 
-function Num({ n }: { n: number }) {
-  return (
-    <span aria-hidden className="absolute left-2 top-1.5 font-mono text-[10px] leading-none text-ink-muted/70">
-      {String(n).padStart(2, "0")}
-    </span>
-  );
+/** The clip itself: a live piece, a looping recording, or a placeholder. */
+function clip(item: ShowItem, ratio: number) {
+  if (item.live) return item.live;
+  if (item.video)
+    return <LazyVideo src={item.video} poster={item.poster} label={item.title} start={item.start} end={item.end} className="absolute inset-0 h-full w-full object-cover" />;
+  return <Placeholder label={item.kind} ratio={ratio} className="absolute inset-0" />;
 }
 
 /** One piece in its cell: the clip level and centred with the selected-frame
  *  corner squares, its name small underneath. */
-function Specimen({ item, n, span }: { item: ShowItem; n: number; span: number }) {
+function Specimen({ item, span }: { item: ShowItem; span: number }) {
   const ratio = item.ratio ?? 16 / 9;
   return (
-    <article className="relative flex h-full flex-col items-center justify-center px-[8%] pb-4 pt-8">
-      <Num n={n} />
+    <article className="group/piece relative flex h-full flex-col items-center justify-center p-[5%]">
       {/* Fits the clip inside whatever the cell leaves, wide or tall: the
           frame takes the smaller of the box's width and its height × ratio. */}
       <div className="relative flex min-h-0 w-full flex-1 flex-col items-center justify-center [container-type:size]">
@@ -223,27 +219,50 @@ function Specimen({ item, n, span }: { item: ShowItem; n: number; span: number }
         className="relative"
         // Leaves 44px of the box for the two label lines, so clip and label
         // sit together as one centred group.
-        style={{ width: `min(${span > 1 ? 86 : 100}cqw, calc((100cqh - 44px) * ${ratio.toFixed(4)}))`, aspectRatio: String(ratio) }}
+        style={{ width: `min(${span > 1 ? 94 : 100}cqw, calc(100cqh * ${ratio.toFixed(4)}))`, aspectRatio: String(ratio) }}
       >
-        <div className={`absolute inset-0 ${item.bare ? "" : "overflow-hidden shadow-[0_2px_6px_rgba(23,23,23,0.05),0_14px_32px_-14px_rgba(23,23,23,0.22)]"}`}>
-          {item.live ? (
-            item.live
-          ) : item.video ? (
-            <LazyVideo src={item.video} poster={item.poster} label={item.title} start={item.start} end={item.end} className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <Placeholder label={item.kind} ratio={ratio} className="absolute inset-0" />
-          )}
+        {item.bare ? (
+          <div className="absolute inset-0">{item.live}</div>
+        ) : (
+          <Zoomable big={clip(item, ratio)} kind={item.kind} title={item.title} ratio={ratio}>
+            <div className="absolute inset-0 overflow-hidden ring-1 ring-[#171717]/[0.06]">
+              {clip(item, ratio)}
+              {/* On hover or focus: a progressive blur rises from the bottom
+                  edge (stacked blur layers, each masked to fade in a little
+                  lower and stronger than the last, so there's no hard edge),
+                  with what the piece is set on it. Quick in, slower out. */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] translate-y-full transition-transform duration-300 ease-out group-hover/piece:translate-y-0 group-hover/piece:duration-200 group-focus-within/piece:translate-y-0 motion-reduce:transition-none">
+                {BLUR_STEPS.map(([px, from]) => (
+                  <div
+                    key={px}
+                    className="absolute inset-0"
+                    style={{
+                      backdropFilter: `blur(${px}px)`,
+                      WebkitBackdropFilter: `blur(${px}px)`,
+                      maskImage: `linear-gradient(to bottom, transparent ${from}%, black ${from + 25}%)`,
+                      WebkitMaskImage: `linear-gradient(to bottom, transparent ${from}%, black ${from + 25}%)`,
+                    }}
+                  />
+                ))}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/15 to-transparent" />
+                <div className="absolute inset-x-4 bottom-3 opacity-0 transition-opacity duration-150 group-hover/piece:opacity-100 group-hover/piece:delay-75 group-focus-within/piece:opacity-100">
+                  <p className="type-caption m-0 leading-tight text-white/70">{item.kind}</p>
+                  <p className="type-caption m-0 mt-0.5 leading-tight text-white">{item.title}</p>
+                </div>
+              </div>
+            </div>
+          </Zoomable>
+        )}
+      </div>
+      </div>
+      {item.bare ? (
+        // The live pieces have no frame to sit glass on: their name simply
+        // fades in under them on hover.
+        <div className="pointer-events-none absolute inset-x-0 bottom-3 text-center opacity-0 transition-opacity duration-300 group-hover/piece:opacity-100 group-hover/piece:duration-150 group-focus-within/piece:opacity-100">
+          <p className="type-caption m-0 leading-tight text-ink-muted">{item.kind}</p>
+          <p className="type-caption m-0 mt-0.5 leading-tight text-ink">{item.title}</p>
         </div>
-        {!item.bare && (["-left-[3px] -top-[3px]", "-right-[3px] -top-[3px]", "-bottom-[3px] -left-[3px]", "-bottom-[3px] -right-[3px]"] as const).map((at) => (
-          <span key={at} aria-hidden className={`absolute size-[5px] bg-[#2c2c2c] ${at}`} />
-        ))}
-      </div>
-      {/* Under the clip, centred: the tag, then what the piece is. */}
-      <div className="mt-3 shrink-0 text-center">
-        <p className="type-caption m-0 leading-tight text-ink-muted">{item.kind}</p>
-        <p className="type-caption m-0 mt-0.5 leading-tight text-ink">{item.title}</p>
-      </div>
-      </div>
+      ) : null}
     </article>
   );
 }
@@ -300,7 +319,7 @@ export function SpecimenGrid({ items, note }: { items: readonly ShowItem[]; note
                 className={cell}
                 style={{ ...ruled, gridColumn: `${p.c} / span ${p.w}`, gridRow: `${p.r} / span ${p.h}` }}
               >
-                <Specimen item={item} n={(p.r - 1) * COLS + p.c} span={p.w} />
+                <Specimen item={item} span={p.w} />
               </div>
             );
           })}
@@ -310,7 +329,6 @@ export function SpecimenGrid({ items, note }: { items: readonly ShowItem[]; note
               className={`${cell} flex items-center px-[8%]`}
               style={{ ...ruled, gridColumn: `${NOTE.c} / span ${NOTE.w}`, gridRow: `${NOTE.r} / span ${NOTE.h}` }}
             >
-              <Num n={(NOTE.r - 1) * COLS + NOTE.c} />
               {note}
             </div>
           ) : null}
@@ -320,19 +338,6 @@ export function SpecimenGrid({ items, note }: { items: readonly ShowItem[]; note
               className={cell}
               style={{ ...ruled, gridColumn: (k % COLS) + 1, gridRow: Math.floor(k / COLS) + 1 }}
             >
-              <Num n={k + 1} />
-              {k in VASES && (
-                <div className="absolute inset-[14%_12%_6%] flex flex-col items-center justify-end">
-                  <div className="flex min-h-0 w-full flex-1 items-end justify-center">
-                    <Vase n={VASES[k]} />
-                  </div>
-                  {/* Tagged like the pieces: what it is, then which one. */}
-                  <div className="mt-3 shrink-0 text-center">
-                    <p className="type-caption m-0 leading-tight text-ink-muted">Clay vase</p>
-                    <p className="type-caption m-0 mt-0.5 leading-tight text-ink">{VASE_NAMES[VASES[k] % VASE_NAMES.length]}</p>
-                  </div>
-                </div>
-              )}
             </div>
           ))}
         </div>

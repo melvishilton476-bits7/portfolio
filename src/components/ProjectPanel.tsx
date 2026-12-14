@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import SplitCard from "./SplitCard";
 import {
   traverse,
   arrive,
   stepDelay,
-  ANTICIPATION_PX,
-  OVERSHOOT_PX,
 } from "@/lib/step-motion";
 
 export type Project = {
@@ -110,50 +108,53 @@ export default function ProjectPanel({
      front; going back it runs right and the last card leads instead. */
   const lead = stepDelay(index, count, travelSign);
 
-  // With a travel direction, play the full gesture as a keyframed `x`: hold at
-  // the current spot, recoil `ANTICIPATION_PX` against the travel, sweep all
-  // the way across and `OVERSHOOT_PX` past the landing, then settle back to
-  // `target`. On the first paint (no direction) it's just the plain target.
-  const x = moving
-    ? [
-        prevX,
-        prevX - travelSign * ANTICIPATION_PX,
-        target + travelSign * OVERSHOOT_PX,
-        target,
-      ]
-    : target;
+  const x = target;
+
+  // Load-in: the strip has to be IN PLACE on the very first paint, not glide
+  // there. `initial={false}` below makes the server HTML carry each slide's
+  // offset (without it every slide is server-rendered at x 0, stacked on the
+  // centre, then slides apart once JS runs — visible whenever the page is
+  // reloaded with the carousel on screen). And until the browser has painted
+  // once, any change is applied instantly: on a screen wide enough that
+  // `useSlot` disagrees with the server's SLOT, hydration corrects the spacing
+  // in a single jump instead of a slide.
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
 
   return (
     <motion.div
       className="absolute top-[calc(50%-2px)] left-1/2 -translate-x-1/2 -translate-y-1/2"
       style={{ width: SLIDE_W }}
-      // Off-stage neighbours sit smaller and softly blurred so they read as
+      initial={false}
+      // Off-stage neighbours sit smaller (no blur) so they read as
       // pushed back; the centred slide is full size and sharp. `scale` writes
       // `transform`, which composes with the `-translate-x-1/2` centring
-      // utility (a `translate`), so the two don't fight. `scale`/`filter` keep
-      // the plain `traverse` easing while `x` plays the wind-back → sweep →
-      // overshoot → settle timeline, so a neighbour still sharpens and grows
+      // utility (a `translate`), so the two don't fight. `scale` keeps
+      // the plain `traverse` easing while `x` slides on `arrive`, so a neighbour still sharpens and grows
       // into place as it slides to centre, and softens as it leaves.
       animate={{
         x,
         scale: current ? 1 : 0.88,
-        filter: current ? "blur(0px)" : "blur(3px)",
       }}
       /* The card's place in the pull. Only while travelling: on the first
          paint there is nothing to stagger against, and a delay there would
          leave the strip sitting at zero before jumping into position.
 
-         The delay goes on scale and filter too, so a card sharpens as IT
+         The delay goes on scale too, so a card grows as IT
          starts moving rather than every card sharpening on the same beat while
          two of them are still standing still. */
       transition={
-        moving
+        !ready
+          ? { duration: 0 }
+          : moving
           ? {
               x: { ...arrive, delay: lead },
               scale: { ...traverse, delay: lead },
-              filter: { ...traverse, delay: lead },
             }
-          : { x: traverse, scale: traverse, filter: traverse }
+          : { x: traverse, scale: traverse }
       }
     >
       {/* The whole neighbour is the hit area. Over the top of the card rather

@@ -33,7 +33,13 @@ export default function SmoothScroll() {
     };
   }, []);
 
+  // Only on an actual change of route. The first run is the page load itself,
+  // and resetting there would undo the browser's scroll restoration — a reload
+  // halfway down the page would snap back to the hero.
+  const lastPath = useRef(pathname);
   useEffect(() => {
+    if (lastPath.current === pathname) return;
+    lastPath.current = pathname;
     lenis.current?.scrollTo(0, { immediate: true });
   }, [pathname]);
 

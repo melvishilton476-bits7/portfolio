@@ -32,7 +32,7 @@ export default function Home() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON) }}
       />
       <Nav />
-      <main className="flex-1">
+      <main className="page-enter flex-1">
         {/* Slide-over group: Work scrolls up and over the sticky Hero like a
             card. Wrapping them bounds Hero's stickiness to this group, so it
             unsticks when Work ends rather than showing through Contact. */}
