@@ -107,6 +107,20 @@ const PROJECTS: Project[] = [
       "Two traders at a monitor showing the Zenxo results page.",
   },
   {
+    title: "HAULSPACE - FREIGHT OPS",
+    meta: "SOLO,2026",
+    color: "#171717",
+    quote:
+      "One live fleet for the three desks that keep driverless trucks moving",
+    tags: ["Product", "UX Research"],
+    href: "/work/haulspace",
+    // The case study's own opener: the Terminal Manager home on the orange
+    // matrix ground, composited to the card's 16:9.
+    thumb: "/case/haulspace/thumb.jpg",
+    thumbPosition: "left top",
+    thumbAlt: "The Haulspace Terminal Manager home, a yard map with a dock clash, on an orange dot-matrix ground.",
+  },
+  {
     title: "STROTA - FIELD NEWS",
     meta: "TEAM,2025",
     color: "#171717",
@@ -358,7 +372,17 @@ function Carousel() {
   };
 
   return (
-    <div ref={rootRef} className="relative hidden lg:block" onKeyDown={onKeyDown}>
+    <div
+      ref={rootRef}
+      className="relative hidden lg:block"
+      // The card grows with the window the way Rachel Chen's cards do: 840px
+      // on laptops, then 43.75% of the width once that's bigger (from ~1920;
+      // ~1120px on a 2560 monitor), capped so it never outgrows the window's
+      // height. Only the card's box
+      // grows; its type stays put. CARD_W in ProjectPanel mirrors this.
+      style={{ "--card-w": "max(840px, min(43.75vw, (100vh - 340px) * 2.47))" } as CSSProperties}
+      onKeyDown={onKeyDown}
+    >
       {/* Full viewport width, overflow clipped: the strip conveys across the
           whole screen and its neighbours have to run off the true edges, not
           vanish at the page-container gutter. */}
@@ -449,7 +473,7 @@ function Carousel() {
               with just a peek poking out past the corner. */}
           <FloatAsterisk
             cluster={PAIR_V}
-            className="top-[calc(50%-160px)] left-[calc(50%-421px)] w-[20px] opacity-80 blur-[3px]"
+            className="top-[calc(50%-var(--card-w)*0.1905)] left-[calc(50%-var(--card-w)*0.5012)] w-[20px] opacity-80 blur-[3px]"
             baseRotate={-6}
             swing={12}
             drift={11}
@@ -461,7 +485,7 @@ function Carousel() {
               corner. No turn on a swap (swing 0): it only floats up and down. */}
           <FloatAsterisk
             cluster={PAIR_V}
-            className="top-[calc(50%-150px)] left-[calc(50%+440px)] w-[22px]"
+            className="top-[calc(50%-var(--card-w)*0.1786)] left-[calc(50%+var(--card-w)*0.5238)] w-[22px]"
             baseRotate={0}
             swing={0}
             drift={15}
@@ -503,7 +527,7 @@ function Carousel() {
               the card's bottom-left corner. Stationary — cards slide past it. */}
           <FloatAsterisk
             cluster={TRIO}
-            className="top-[calc(50%+150px)] left-[calc(50%-418px)] z-30 w-[44px] opacity-80 blur-[3px]"
+            className="top-[calc(50%+var(--card-w)*0.1786)] left-[calc(50%-var(--card-w)*0.4976)] z-30 w-[44px] opacity-80 blur-[3px]"
             baseRotate={0}
             swing={10}
             drift={13}

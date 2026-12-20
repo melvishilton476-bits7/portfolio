@@ -7,8 +7,8 @@ import { StreetSection, type SideProject } from "./SideStreets";
  *
  * Always the two that follow the current one in the order below, wrapping
  * round, so every study points somewhere different and no study points at
- * itself. The order is the home page's: the three in Sights to See first, then
- * the rest.
+ * itself. The order is the home page's: Zenxo, Haulspace, Strota, Draw the Line,
+ * then Titan. (Nagarhole is hidden for now.)
  */
 
 const STOPS: { slug: string; project: SideProject }[] = [
@@ -21,6 +21,17 @@ const STOPS: { slug: string; project: SideProject }[] = [
       thumb: "/case/zenxo/thumb.webp",
       thumbPosition: "center 38%",
       thumbAlt: "Two traders at a monitor showing the Zenxo results page.",
+    },
+  },
+  {
+    slug: "haulspace",
+    project: {
+      title: "HAULSPACE | FREIGHT OPS",
+      blurb: "One live fleet for the three desks that keep driverless trucks moving, from a broken-down truck to a freed dock.",
+      href: "/work/haulspace",
+      thumb: "/case/haulspace/thumb.jpg",
+      thumbPosition: "left top",
+      thumbAlt: "The Haulspace Terminal Manager home, a yard map with a dock clash, on an orange dot-matrix ground.",
     },
   },
   {
@@ -52,17 +63,6 @@ const STOPS: { slug: string; project: SideProject }[] = [
       thumb: "/case/titan/thumb.webp",
       thumbPosition: "center 35%",
       thumbAlt: "A figure in goggles catching an ember reflection, the TITAN lockup across it.",
-    },
-  },
-  {
-    slug: "nagarhole-wayfinding",
-    project: {
-      title: "NAGARHOLE | SIGNAGE",
-      blurb: "A signage system built to disappear into Nagarhole National Park — except where disappearing would be dangerous.",
-      href: "/work/nagarhole-wayfinding",
-      thumb: "/case/nagarhole/hero-leopard.webp",
-      thumbPosition: "center 43%",
-      thumbAlt: "A black leopard at the waterline, with the Nagarhole wordmark.",
     },
   },
 ];

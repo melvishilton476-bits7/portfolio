@@ -43,10 +43,17 @@ function subscribeWidth(cb: () => void) {
   window.addEventListener("resize", cb);
   return () => window.removeEventListener("resize", cb);
 }
+/** The card's width on this window: Work's --card-w, in JS. */
+function cardW() {
+  return Math.max(SLIDE_W, Math.min(window.innerWidth * 0.4375, (window.innerHeight - 340) * 2.47));
+}
 function useSlot() {
   return useSyncExternalStore(
     subscribeWidth,
-    () => Math.max(SLOT, Math.round(window.innerWidth / 2)),
+    () => {
+      const w = cardW();
+      return Math.max(Math.round(w + (GAP * w) / SLIDE_W), Math.round(window.innerWidth / 2));
+    },
     () => SLOT,
   );
 }
@@ -127,7 +134,7 @@ export default function ProjectPanel({
   return (
     <motion.div
       className="absolute top-[calc(50%-2px)] left-1/2 -translate-x-1/2 -translate-y-1/2"
-      style={{ width: SLIDE_W }}
+      style={{ width: `var(--card-w, ${SLIDE_W}px)` }}
       initial={false}
       // Off-stage neighbours sit smaller (no blur) so they read as
       // pushed back; the centred slide is full size and sharp. `scale` writes

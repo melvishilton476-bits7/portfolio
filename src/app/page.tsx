@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Nav from "@/components/Nav";
 import Hero from "@/components/Hero";
 import Work from "@/components/Work";
@@ -23,9 +24,16 @@ const PERSON = {
   ],
 };
 
+/* Rachel Chen's grid never caps: it grows with the window. Here the page
+   frame holds its 1280px design width up to a 1440 laptop, then keeps the
+   same share of the window (1280 / 1440) on anything wider, so a 1920
+   monitor gets a ~1707px frame instead of empty margins. Scoped to the
+   homepage through the variable every section's .page-container reads. */
+const FLUID_FRAME = { "--container-page": "max(1280px, 88.889vw)", display: "contents" } as CSSProperties;
+
 export default function Home() {
   return (
-    <>
+    <div style={FLUID_FRAME}>
       <script
         type="application/ld+json"
         // Static, site-authored JSON; nothing user-supplied goes in here.
@@ -44,6 +52,6 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
-    </>
+    </div>
   );
 }

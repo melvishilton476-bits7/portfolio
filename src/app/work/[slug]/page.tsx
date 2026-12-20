@@ -51,6 +51,35 @@ export default async function CaseStudyPage({
 
   const { Component } = study;
 
+  /* Two more projects before the way back, so finishing one study leads into
+     the next rather than straight out to the footer. Back goes to the work
+     section on the home page: the study is a detour off "Sights to See". */
+  const after = (
+    <>
+      <NextStops current={slug} />
+      <div className="page-container pb-24">
+        <Link
+          href="/#work"
+          className="type-caption text-ink-muted hover:text-ink inline-flex items-center gap-2 uppercase tracking-[0.14em] transition-colors"
+        >
+          <span aria-hidden>←</span> Back to all work
+        </Link>
+      </div>
+    </>
+  );
+
+  // Lab-layout studies render their own <main>; the rest sit in the route's.
+  if (study.lab) {
+    return (
+      <>
+        <Nav />
+        <Component />
+        <div className="overflow-x-clip">{after}</div>
+        <Footer />
+      </>
+    );
+  }
+
   return (
     <>
       <Nav />

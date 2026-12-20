@@ -67,9 +67,9 @@ export default function SplitCard({
       // notch shows the same shadowed page as the ground around it instead of
       // a clean white disc. Kept short (small offset) so the top notch only
       // picks up a faint rim of it.
-      className="relative mx-auto w-full max-w-[840px] [filter:drop-shadow(0_6px_12px_rgba(0,0,0,0.18))]"
+      className="relative mx-auto w-full max-w-[var(--card-w,840px)] [filter:drop-shadow(0_6px_12px_rgba(0,0,0,0.18))]"
     >
-      <article className="relative grid overflow-hidden md:min-h-[340px] md:grid-cols-[1.6fr_1fr]">
+      <article className="relative grid overflow-hidden md:min-h-[calc(var(--card-w,840px)*0.40476)] md:grid-cols-[1.6fr_1fr]">
         {/* Image half */}
         <div className="relative">
           {/* Phones: notches at the bottom corners. */}
@@ -201,7 +201,7 @@ function Art({ thumb, alt, pos, title }: { thumb?: string; alt: string; pos?: st
       src={thumb}
       alt={alt}
       fill
-      sizes="(min-width: 768px) 520px, 92vw"
+      sizes="(min-width: 1440px) 36vw, (min-width: 768px) 520px, 92vw"
       // Eager: in the carousel the other cards wait off to the side, so lazy
       // loading only fetched a card's picture once it slid in, leaving it
       // blank for a moment. There are only a handful; fetch them up front.

@@ -4,7 +4,25 @@ import type { ReactNode } from "react";
 import { Geist } from "next/font/google";
 import Toc from "./Toc";
 import MotionCards from "./MotionCards";
+import PixelStrip from "@/components/case/PixelStrip";
+import { DirectionBoilDefs } from "@/components/case/ZenxoDirection";
+import ZenxoDirectionSketch from "@/components/case/ZenxoDirectionSketch";
+import ZenxoFunnel from "@/components/case/ZenxoFunnel";
+
+/** The three directions explored, as on the live case study (short copy). */
+const DIRECTIONS = [
+  { letter: "A", label: "Editor only", src: "/case/zenxo/directions/editor-only.svg", alt: "Wireframe: a single full-width form column, no canvas", note: "Familiar, but can’t show a rule shared across legs.", tint: "#f6e6da", accent: "#e08a52", variant: "form" },
+  { letter: "B", label: "Canvas-led", src: "/case/zenxo/directions/canvas-led.svg", alt: "Wireframe: a full-frame canvas of connected nodes, form as a side panel", note: "Honest model, but a node editor is a lot to learn.", tint: "#dcefec", accent: "#3f9e91", variant: "canvas" },
+  { letter: "C", label: "Live canvas", src: "/case/zenxo/directions/editor-led.svg", alt: "Wireframe: the form as a narrow column with the canvas beside it", note: "The form traders know, mirrored live as a graph.", tint: "#e7e6ff", accent: "#8581ff", variant: "split", shipped: true },
+] as const;
+import { TiltCard } from "@/components/ui/tilt-card";
+import CaseVideo, { cropRatio } from "@/components/case/CaseVideo";
+
+/** Same crop as the live case study (src/case-studies/zenxo.tsx). */
+const ZENBOT_CROP = { x: 100, y: 90, w: 1400, h: 700, sw: 1600, sh: 900 } as const;
 import CardShots from "./CardShots";
+// Shared with every lab case study so the hero and column match across them.
+import { COL, WIDE } from "@/components/lab/LabKit";
 
 /**
  * LAB — the Zenxo case study set in Rachel Chen's grid language
@@ -30,8 +48,6 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-const COL = "mx-auto w-full max-w-[696px] px-5 md:px-0";
-const WIDE = "mx-auto w-full max-w-[933px] px-5 md:px-0";
 const HEAD = { letterSpacing: "-0.04em" } as const;
 
 const SECTIONS = [
@@ -81,7 +97,13 @@ export default function ZenxoLab() {
 
       {/* The opening film, wider than the column. */}
       <div className={`${WIDE} pt-[240px]`}>
-        <Image src="/case/zenxo/thumb.webp" alt="Zenxo" width={1866} height={1050} sizes="933px" priority className="block h-auto w-full" />
+        <div className="relative">
+          <PixelStrip />
+        {/* Same hover tilt as the live case study's hero (CaseHero). */}
+        <TiltCard effect="evade" scale={1.01} tiltLimit={4} perspective={1600} glare={0.06}>
+          <Image src="/case/zenxo/thumb.webp" alt="Zenxo" width={1866} height={1050} sizes="933px" priority className="block h-auto w-full" />
+        </TiltCard>
+        </div>
       </div>
 
       <header className={`${COL} pt-10`}>
@@ -149,7 +171,26 @@ export default function ZenxoLab() {
           We laid the strategy out the way it runs: entries on top, legs across the middle, exits beneath, with the form
           beside it, so every setting has a place you can see.
         </P>
-        <div className="mt-6 overflow-hidden bg-[#f7f7f5]">
+        <DirectionBoilDefs count={3} />
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          {DIRECTIONS.map((d, i) => (
+            <figure key={d.label} className="m-0 flex flex-col gap-3">
+              <div
+                className="relative flex aspect-square items-center px-[9%] shadow-[inset_0_0_0_1px_rgba(50,64,79,0.1)]"
+                style={{ background: d.tint }}
+                role="img"
+                aria-label={d.alt}
+              >
+                <ZenxoDirectionSketch variant={d.variant} accent={d.accent} index={i} />
+              </div>
+              <figcaption className="flex items-center gap-2 text-[15px] leading-[22.5px] text-[#32404f]/60">
+                {d.letter} · {d.label}
+                {"shipped" in d ? <span className="rounded-full bg-[#e7e6ff] px-2 text-[12px] leading-[18px] text-[#5f5ae6]">Shipped</span> : null}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+        <div className="mt-10 overflow-hidden bg-[#f7f7f5]">
           <Vid src="/case/zenxo/video/product-showcase.mp4?v=3" label="The Zenxo strategy builder, filled out step by step" />
         </div>
         <div className="mt-6 flex flex-col gap-10">
@@ -166,8 +207,10 @@ export default function ZenxoLab() {
             <Cap>One accent, carried into dark mode.</Cap>
           </figure>
           <figure className="m-0">
-            <div className="overflow-hidden bg-[#f7f7f5]">
-              <Vid src="/case/zenxo/video/zenbot.mp4?v=3" label="Zenbot building a strategy from a sentence" className="h-auto" />
+            {/* Cropped past the recorder's macOS window and its burned-in
+                caption, with the live case study's crop. */}
+            <div className="relative overflow-hidden bg-[#f7f7f5]" style={{ aspectRatio: String(cropRatio(ZENBOT_CROP)) }}>
+              <CaseVideo src="/case/zenxo/video/zenbot.mp4?v=3" crop={ZENBOT_CROP} label="Zenbot building a strategy from a sentence" />
             </div>
             <Cap>Zenbot drafts a strategy from a sentence.</Cap>
           </figure>
@@ -188,6 +231,12 @@ export default function ZenxoLab() {
             <Cap>Before: win rate leads.</Cap>
           </figure>
           <figure className="m-0">
+            <div className="bg-[#f7f7f5] px-6 py-10">
+              <ZenxoFunnel />
+            </div>
+            <Cap>Priorities differed, but the shape held: the order traders read a result in.</Cap>
+          </figure>
+          <figure className="m-0">
             <div className="overflow-hidden bg-[#f7f7f5]">
               <Vid src="/case/zenxo/video/results-after.mp4?v=1" label="The redesigned results page" className="h-auto" />
             </div>
@@ -204,11 +253,7 @@ export default function ZenxoLab() {
 
       <Section id="motion" label="Motion">
         <Statement>Motion reports instead of reassuring.</Statement>
-        <div className="mt-5 flex flex-col gap-3">
-          <P>A backtest names the stage it&rsquo;s on, so a slow run and a stuck run look different.</P>
-          <P>If nothing is happening, nothing moves.</P>
-          <P>One accent colour, rationed: orange only ever means &ldquo;act here&rdquo;.</P>
-        </div>
+        <P className="mt-5">A backtest names the stage it&rsquo;s on, so a slow run and a stuck run look different. If nothing is happening, nothing moves. And one accent colour is rationed: orange only ever means &ldquo;act here&rdquo;.</P>
         <MotionCards />
       </Section>
 

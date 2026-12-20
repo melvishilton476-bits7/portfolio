@@ -1,9 +1,12 @@
 import type { ComponentType } from "react";
-import TitanCaseStudy from "./titan";
-import NagarholeCaseStudy from "./nagarhole";
-import ZenxoCaseStudy from "./zenxo";
-import DrawTheLineCaseStudy from "./draw-the-line";
-import StrotaCaseStudy from "./strota";
+/* The Rachel Chen layout studies, built under /lab, are now the case studies
+   themselves. Each renders its own <main> with its side contents list. The
+   earlier compositions (./titan, ./zenxo, …) are no longer routed. */
+import TitanCaseStudy from "@/app/lab/titan/page";
+import ZenxoCaseStudy from "@/app/lab/zenxo/page";
+import DrawTheLineCaseStudy from "@/app/lab/draw-the-line/page";
+import StrotaCaseStudy from "@/app/lab/strota/page";
+import HaulspaceCaseStudy from "@/app/lab/haulspace/page";
 
 /**
  * Slug → case study. The dynamic route reads this for both its static params
@@ -13,11 +16,16 @@ import StrotaCaseStudy from "./strota";
  * `title` / `description` feed <head>; `name` is the human label used in the
  * back-link and breadcrumbs.
  */
+/* Nagarhole is hidden for now: no route, no sitemap entry, no Next Stops
+   card. Its composition (./nagarhole) is kept; re-add its entry to bring it back. */
 export type CaseStudy = {
   name: string;
   title: string;
   description: string;
   Component: ComponentType;
+  /** A lab-layout study: it brings its own <main>, so the route mustn't wrap
+   *  it in another. */
+  lab?: boolean;
 };
 
 export const CASE_STUDIES: Record<string, CaseStudy> = {
@@ -27,13 +35,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     description:
       "A three-month self-directed brand build: identity, a custom typeface cut from Morgant, a material-derived colour system, collateral and campaign — all traced back to one thesis, that nature is the perfect design.",
     Component: TitanCaseStudy,
-  },
-  "nagarhole-wayfinding": {
-    name: "Nagarhole",
-    title: "Signage that recedes into Nagarhole, except where it can't afford to",
-    description:
-      "A concept signage system for Nagarhole National Park. Every sign was built to disappear into the forest; the warning family breaks that rule on purpose, because camouflaged danger is a design failure.",
-    Component: NagarholeCaseStudy,
+    lab: true,
   },
   "zenxo-strategy-builder": {
     name: "Zenxo",
@@ -41,6 +43,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     description:
       "A canvas could show what a form never could. Keeping the form next to it is the reason traders actually learned it.",
     Component: ZenxoCaseStudy,
+    lab: true,
   },
   "draw-the-line": {
     name: "Draw the Line",
@@ -48,6 +51,7 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     description:
       "A two-day anti-bullying workshop with Going to School. These students already recognised bullying; what they lacked was a way to respond, so we designed for response, not awareness.",
     Component: DrawTheLineCaseStudy,
+    lab: true,
   },
   strota: {
     name: "Strota",
@@ -55,6 +59,15 @@ export const CASE_STUDIES: Record<string, CaseStudy> = {
     description:
       "News doesn’t break in a CMS. It breaks in the field. Strota gives a story one home before it gets there.",
     Component: StrotaCaseStudy,
+    lab: true,
+  },
+  haulspace: {
+    name: "Haulspace",
+    title: "HAULSPACE — Keeping driverless freight moving",
+    description:
+      "Self-driving trucks can run 20 hours a day, but everything around them still expects a driver. Haulspace is the layer in the middle: one live fleet for the three desks that keep it moving.",
+    Component: HaulspaceCaseStudy,
+    lab: true,
   },
 };
 
