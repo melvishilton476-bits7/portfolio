@@ -10,7 +10,9 @@ import type { Metadata } from "next";
  * page builds both objects in full here.
  *
  * `image` is a 1200 × 630 JPEG under /og; leave it out and the page uses the
- * default card drawn by app/opengraph-image.tsx.
+ * default card, app/opengraph-image.png: the home page hero, framed for
+ * sharing (no nav, buttons or tool icons). It is a still, so re-capture it if
+ * the hero changes.
  */
 
 export const SITE_URL = "https://melvishilton.com";
@@ -37,7 +39,7 @@ export function pageMeta({
   const full = absoluteTitle ? title : `${title} — ${SITE_NAME}`;
   // A page that sets its own openGraph no longer inherits the file-based
   // default card, so point at it by its URL.
-  const src = image ?? "/opengraph-image";
+  const src = image ?? "/opengraph-image.png";
   const images = [{ url: src, width: 1200, height: 630, alt: imageAlt ?? full }];
   return {
     title: absoluteTitle ? { absolute: title } : title,
