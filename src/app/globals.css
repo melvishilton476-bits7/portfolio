@@ -4866,6 +4866,14 @@ body {
    flips and it sharpens over 500ms. .media-pulse is the tinted stand-in
    that breathes underneath until then.
 
+   A blur makes a picture's own edges see-through, and these cards are black
+   behind it, so the photo used to load with a dark halo. Two things stop
+   that: while blurred the picture is drawn 8% larger, which pushes the soft
+   edge outside the box that crops it (the parent must be overflow: hidden),
+   and .media-back puts a light grey behind it for whatever still shows. Blur
+   and scale share one duration and easing so the edge stays covered all the
+   way through.
+
    Reduced motion keeps the page fade but drops every blur and the pulse. */
 @keyframes page-enter {
   from { opacity: 0; filter: blur(6px); }
@@ -4875,11 +4883,15 @@ body {
   animation: page-enter 0.3s ease-out backwards;
 }
 
+.media-back {
+  background-color: #e6e6e8;
+}
 .media-fade {
-  transition: filter 500ms ease-in-out;
+  transition: filter 500ms ease-in-out, scale 500ms ease-in-out;
 }
 .media-fade[data-loaded="false"] {
   filter: blur(6px);
+  scale: 1.08;
 }
 
 @keyframes media-pulse {
@@ -4894,7 +4906,7 @@ body {
     from { opacity: 0; }
     to   { opacity: 1; }
   }
-  .media-fade[data-loaded="false"] { filter: none; }
+  .media-fade[data-loaded="false"] { filter: none; scale: none; }
   .media-pulse { animation: none; }
 }
 

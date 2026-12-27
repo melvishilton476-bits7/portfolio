@@ -8,8 +8,9 @@ import Image, { type ImageProps } from "next/image";
  *
  * Until the image loads, its box shows a soft pulsing tint (so a slow
  * thumbnail reads as "on its way" rather than an empty hole). When it loads,
- * * the picture un-blurs from 6px → sharp over 500ms; it is never faded, so the
- * art is always there — see globals.css → MEDIA FADE. Each image settles on
+ * the picture un-blurs from 6px → sharp over 500ms, easing down from 8% larger
+ * so its soft edges stay cropped; it is never faded, so the art is always
+ * there — see globals.css → MEDIA FADE. Each image settles on
  * its own schedule, so a grid of them staggers naturally without any coded
  * delays.
  *
@@ -17,12 +18,14 @@ import Image, { type ImageProps } from "next/image";
  * `onLoad`, which would leave them stuck blurred; the effect checks the
  * underlying <img> once on mount and marks those loaded straight away.
  *
- * Only for `fill` images: the parent must be `position: relative` with a
- * fixed size or aspect ratio, so nothing shifts when the art appears.
+ * Only for opaque `fill` images: the parent must be `position: relative` and
+ * `overflow: hidden`, with a fixed size or aspect ratio, so nothing shifts
+ * when the art appears. (A light backing stays behind the picture, so a
+ * transparent one would show it.)
  */
 export default function FadeImage({
   className = "",
-  tint = "rgba(255,255,255,0.08)",
+  tint = "rgba(23,23,23,0.08)",
   onLoad,
   ...props
 }: ImageProps & {
@@ -39,6 +42,7 @@ export default function FadeImage({
 
   return (
     <>
+      <span aria-hidden className="media-back pointer-events-none absolute inset-0" />
       {!loaded && (
         <span
           aria-hidden
