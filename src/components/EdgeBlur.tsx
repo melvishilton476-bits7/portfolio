@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 
 /**
@@ -8,7 +9,11 @@ import { usePathname } from "next/navigation";
  * stronger than the last, 1 → 24px) so whatever scrolls past dissolves into
  * the edge with no hard band. Blur only, nothing laid on top.
  *
- * Fixed and pointer-events-none, below the nav (z-50). Pure CSS, no JS.
+ * The bottom strip switches off at the end of the page: nothing is left to
+ * scroll past there, and it would sit over the footer's sign-off and hide the
+ * cat peeking up from the edge.
+ *
+ * Fixed and pointer-events-none, below the nav (z-50).
  */
 const STEPS: [number, number, number][] = [
   // blur px, mask fade from %, to %
@@ -19,7 +24,32 @@ const STEPS: [number, number, number][] = [
   [24, 80, 100],
 ];
 
-function Strip({ side, narrow }: { side: "top" | "bottom"; narrow: boolean }) {
+/** The strips' height (h-24). The bottom one goes once less than this is left
+ *  to scroll, so the last stretch of the page always arrives sharp. */
+const STRIP = 96;
+
+/** True while the page is within `STRIP` px of its end. */
+function useAtEnd() {
+  const [atEnd, setAtEnd] = useState(false);
+  useEffect(() => {
+    const root = document.documentElement;
+    const read = () => setAtEnd(root.scrollHeight - window.innerHeight - window.scrollY <= STRIP);
+    // Also fires once on observe (the first reading), and whenever the page
+    // changes height: late images, a route change, a resized window.
+    const ro = new ResizeObserver(read);
+    ro.observe(document.body);
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", read);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", read);
+      window.removeEventListener("resize", read);
+    };
+  }, []);
+  return atEnd;
+}
+
+function Strip({ side, narrow, off = false }: { side: "top" | "bottom"; narrow: boolean; off?: boolean }) {
   // Masks run toward the screen edge: "to top" for the top strip.
   const dir = side === "top" ? "to top" : "to bottom";
   return (
@@ -35,7 +65,9 @@ function Strip({ side, narrow }: { side: "top" | "bottom"; narrow: boolean }) {
         return (
           <div
             key={px}
-            className="absolute inset-0"
+            // Faded here, not on the strip: opacity on a parent cuts a
+            // backdrop blur off from the page behind it.
+            className={`absolute inset-0 transition-[opacity,visibility] duration-300 ${off ? "invisible opacity-0" : ""}`}
             style={{
               backdropFilter: `blur(${px}px)`,
               WebkitBackdropFilter: `blur(${px}px)`,
@@ -56,10 +88,11 @@ export default function EdgeBlur() {
   // sides) so the back link stays sharp.
   const p = usePathname() ?? "";
   const narrow = p.startsWith("/work/") || p.startsWith("/lab/");
+  const atEnd = useAtEnd();
   return (
     <>
       <Strip side="top" narrow={narrow} />
-      <Strip side="bottom" narrow={narrow} />
+      <Strip side="bottom" narrow={narrow} off={atEnd} />
     </>
   );
 }
