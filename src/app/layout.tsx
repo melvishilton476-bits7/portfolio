@@ -13,11 +13,13 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
-/* Monospace accent — e.g. the "SEE" in the section heading. */
+/* Monospace accent — e.g. the "SEE" in the section heading.
+   No `weight` on purpose: it loads as the variable font (100–800). Asked for
+   400 and 500 alone, Google sometimes answers with "/l/font?kit=…&skey=…"
+   file addresses that Next can't read, and the whole Vercel build fails. */
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500"],
   display: "swap",
 });
 
