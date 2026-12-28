@@ -10,9 +10,9 @@ import type { Metadata } from "next";
  * page builds both objects in full here.
  *
  * `image` is a 1200 × 630 JPEG under /og; leave it out and the page uses the
- * default card, app/opengraph-image.png: the home page hero, framed for
- * sharing (no nav, buttons or tool icons). It is a still, so re-capture it if
- * the hero changes.
+ * default card, app/opengraph-image.png: a plain screenshot of the
+ * home page hero (1360 × 714 window), nothing resized or moved. It is a still,
+ * so re-capture it if the hero changes.
  */
 
 export const SITE_URL = "https://melvishilton.com";
