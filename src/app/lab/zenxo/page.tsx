@@ -118,7 +118,7 @@ export default function ZenxoLab() {
           </div>
           <div>
             <Label>Timeline</Label>
-            <P className="mt-1 text-[#32404f]">May – Aug 2026</P>
+            <P className="mt-1 text-[#32404f]">May – Nov 2026</P>
             <P className="text-[#32404f]">Shipped</P>
           </div>
           <div>

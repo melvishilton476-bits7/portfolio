@@ -297,7 +297,7 @@ export default function ZenxoCaseStudy() {
               value:
                 "2 PMs, 3 designers, 10 engineers, some of them traders and some both. The backtesting engine is the backend team's work",
             },
-            { label: "Timeline", value: "May–Aug 2026" },
+            { label: "Timeline", value: "May–Nov 2026" },
             { label: "Surface", value: "Web" },
             { label: "Stage", value: "Shipped" },
           ]}
